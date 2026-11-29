@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Book - Simple & Modern Contact Management</title>
+  <meta name="description" content="A creative, fast, and user-friendly contact management application." />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts for sleek typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Ambient Background Orbs -->
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Contact Book</h1>
+          <p class="brand-subtitle">Manage, search, and organize your personal contacts effortlessly</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="stats-pills">
+          <span class="badge badge-primary" id="totalContactsBadge">0 Contacts</span>
+          <span class="badge badge-warning" id="favoriteContactsBadge">★ 0 Favorites</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-outline-sm" id="exportBtn" title="Export contacts as JSON backup">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Export</span>
+          </button>
+          <button type="button" class="btn btn-outline-sm" id="importBtn" title="Import contacts from JSON backup">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Import</span>
+          </button>
+          <input type="file" id="importFileInput" accept=".json" style="display: none;" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="main-layout">
+      <!-- Left Column: Add / Edit Contact Form Card -->
+      <section class="card form-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <svg class="card-icon" id="formHeaderIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+            <h2 class="card-title" id="formCardTitle">Add New Contact</h2>
+          </div>
+          <span class="form-hint" id="formModeHint">All fields required</span>
+        </div>
+
+        <form id="contactForm" novalidate>
+          <input type="hidden" id="editContactId" value="" />
+
+          <!-- Full Name -->
+          <div class="form-group" id="nameGroup">
+            <label for="contactName">Full Name</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <input
+                type="text"
+                id="contactName"
+                name="name"
+                placeholder="e.g. John Doe"
+                autocomplete="off"
+              />
+            </div>
+            <span class="error-msg" id="nameError"></span>
+          </div>
+
+          <!-- Phone Number -->
+          <div class="form-group" id="phoneGroup">
+            <label for="contactPhone">Phone Number</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              <input
+                type="tel"
+                id="contactPhone"
+                name="phone"
+                placeholder="e.g. +1 (555) 019-2834 or 9876543210"
+                autocomplete="off"
+              />
+            </div>
+            <span class="error-msg" id="phoneError"></span>
+          </div>
+
+          <!-- Email Address -->
+          <div class="form-group" id="emailGroup">
+            <label for="contactEmail">Email Address</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <input
+                type="email"
+                id="contactEmail"
+                name="email"
+                placeholder="e.g. john.doe@example.com"
+                autocomplete="off"
+              />
+            </div>
+            <span class="error-msg" id="emailError"></span>
+          </div>
+
+          <!-- Favorite Toggle checkbox -->
+          <div class="form-checkbox-group">
+            <label class="custom-checkbox-label" for="contactFavorite">
+              <input type="checkbox" id="contactFavorite" name="favorite" />
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-text">Mark as Favorite contact ★</span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="addContactBtn">
+              <svg id="submitBtnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span id="submitBtnText">Add Contact</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="clearFormBtn">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: View & Search Contacts Section -->
+      <section class="card contacts-card">
+        <!-- Filter Tabs & Quick Actions -->
+        <div class="view-filter-tabs">
+          <button type="button" class="tab-btn active" data-tab="all" id="tabAll">
+            <span>All Contacts</span>
+            <span class="tab-count" id="tabCountAll">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="favorites" id="tabFavorites">
+            <span>★ Favorites</span>
+            <span class="tab-count" id="tabCountFavorites">0</span>
+          </button>
+        </div>
+
+        <!-- Search and Filter Bar -->
+        <div class="contacts-toolbar">
+          <div class="search-box">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search contacts by name..."
+              aria-label="Search contacts by name"
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear search" title="Clear search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="contacts-stats">
+            <span id="filteredCountText">Loading contacts...</span>
+          </div>
+        </div>
+
+        <!-- Contact List Container -->
+        <div class="contacts-list" id="contactsList" role="region" aria-live="polite">
+          <!-- Populated dynamically via JavaScript -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Delete Confirmation Modal Dialog -->
+  <div class="modal-overlay" id="deleteModal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-icon-danger">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"></path>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+        </div>
+        <h3 id="modalTitle">Delete Contact</h3>
+      </div>
+      <div class="modal-body">
+        <p id="modalDesc">Are you sure you want to delete <strong id="deleteTargetName">this contact</strong>? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Contact</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
