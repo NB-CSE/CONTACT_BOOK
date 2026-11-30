@@ -1,56 +1,49 @@
 /**
- * Simple Contact Book - Creative Edition
- * Enhanced with Dark/Light Mode, Sound FX, Categories, vCard (.vcf) Export,
- * WhatsApp Connect, Grid/List view, and Live Sorting.
+ * Contacts Directory - Professional Edition
+ * Enterprise-grade Contact Management System
  */
 
 // ==========================================================================
-// Default Seed Contacts
+// Corporate Starter Directory Data
 // ==========================================================================
 const DEFAULT_CONTACTS = [
   {
-    id: "cnt_1",
-    name: "Maya Patel",
-    phone: "+91 98765 43210",
-    email: "maya.patel@designhub.io",
-    category: "Work",
-    favorite: true,
+    id: "usr_101",
+    name: "Eleanor Vance",
+    phone: "+1 (555) 019-2834",
+    email: "eleanor.vance@acme.corp",
+    category: "Management",
+    createdAt: Date.now() - 3600000 * 8
+  },
+  {
+    id: "usr_102",
+    name: "Alexander Wright",
+    phone: "+1 (555) 234-5678",
+    email: "alex.wright@acme.corp",
+    category: "Engineering",
     createdAt: Date.now() - 3600000 * 6
   },
   {
-    id: "cnt_2",
-    name: "Alex Johnson",
-    phone: "+1 (555) 234-5678",
-    email: "alex.j@techinnovators.com",
-    category: "Friends",
-    favorite: false,
+    id: "usr_103",
+    name: "Sophia Martinez",
+    phone: "+1 (555) 876-5432",
+    email: "sophia.m@acme.corp",
+    category: "Sales",
     createdAt: Date.now() - 3600000 * 4
   },
   {
-    id: "cnt_3",
-    name: "Sarah Connor",
-    phone: "+1 (555) 876-5432",
-    email: "sarah.c@resistance.org",
-    category: "VIP",
-    favorite: true,
-    createdAt: Date.now() - 3600000 * 2
-  },
-  {
-    id: "cnt_4",
-    name: "David Miller",
+    id: "usr_104",
+    name: "Marcus Brody",
     phone: "+1 (555) 456-7890",
-    email: "david.miller@familymail.com",
-    category: "Family",
-    favorite: false,
-    createdAt: Date.now() - 3600000 * 1
+    email: "marcus.brody@clientgroup.com",
+    category: "Client",
+    createdAt: Date.now() - 3600000 * 2
   }
 ];
 
-const STORAGE_KEY = "simple_contact_book_creative_v2";
-const THEME_KEY = "contact_book_theme";
-const ACCENT_KEY = "contact_book_accent";
-const SOUND_KEY = "contact_book_sound";
-const VIEW_KEY = "contact_book_view";
+const STORAGE_KEY = "enterprise_contact_directory_v1";
+const THEME_KEY = "contact_directory_theme";
+const VIEW_KEY = "contact_directory_view";
 
 // ==========================================================================
 // Application State
@@ -58,38 +51,28 @@ const VIEW_KEY = "contact_book_view";
 const state = {
   contacts: [],
   searchQuery: "",
-  activeCategory: "all",
+  departmentFilter: "all",
   sortBy: "name-asc",
-  viewMode: "grid", // "grid" | "list"
-  soundEnabled: true,
+  viewMode: "list", // "list" | "grid"
   editingContactId: null,
   contactToDelete: null
 };
 
 // ==========================================================================
-// DOM Elements Cache
+// DOM Elements Map
 // ==========================================================================
 let elements = {};
 
 function cacheDOMElements() {
   elements = {
-    // Header controls
+    // Header
     themeToggleBtn: document.getElementById("themeToggleBtn"),
     themeIconSun: document.getElementById("themeIconSun"),
     themeIconMoon: document.getElementById("themeIconMoon"),
-    soundToggleBtn: document.getElementById("soundToggleBtn"),
-    soundIconOn: document.getElementById("soundIconOn"),
-    soundIconOff: document.getElementById("soundIconOff"),
-    accentDots: document.querySelectorAll(".accent-dot"),
+    totalContactsBadge: document.getElementById("totalContactsBadge"),
     exportBtn: document.getElementById("exportBtn"),
     importBtn: document.getElementById("importBtn"),
     importFileInput: document.getElementById("importFileInput"),
-
-    // Quick stats
-    statTotalContacts: document.getElementById("statTotalContacts"),
-    statTotalFavorites: document.getElementById("statTotalFavorites"),
-    statWorkContacts: document.getElementById("statWorkContacts"),
-    statPersonalContacts: document.getElementById("statPersonalContacts"),
 
     // Form
     form: document.getElementById("contactForm"),
@@ -100,7 +83,6 @@ function cacheDOMElements() {
     phoneInput: document.getElementById("contactPhone"),
     emailInput: document.getElementById("contactEmail"),
     categorySelect: document.getElementById("contactCategory"),
-    favoriteInput: document.getElementById("contactFavorite"),
     nameGroup: document.getElementById("nameGroup"),
     phoneGroup: document.getElementById("phoneGroup"),
     emailGroup: document.getElementById("emailGroup"),
@@ -111,116 +93,33 @@ function cacheDOMElements() {
     submitBtnText: document.getElementById("submitBtnText"),
     clearFormBtn: document.getElementById("clearFormBtn"),
 
-    // Toolbar & Controls
+    // Directory toolbar
     searchInput: document.getElementById("searchInput"),
     searchClearBtn: document.getElementById("searchClearBtn"),
+    departmentFilter: document.getElementById("departmentFilter"),
     sortSelect: document.getElementById("sortSelect"),
-    viewGridBtn: document.getElementById("viewGridBtn"),
     viewListBtn: document.getElementById("viewListBtn"),
-    categoryPills: document.querySelectorAll(".cat-pill"),
-    countCatAll: document.getElementById("countCatAll"),
-    countCatFav: document.getElementById("countCatFav"),
-    countCatWork: document.getElementById("countCatWork"),
-    countCatFamily: document.getElementById("countCatFamily"),
-    countCatFriends: document.getElementById("countCatFriends"),
-    countCatVIP: document.getElementById("countCatVIP"),
+    viewGridBtn: document.getElementById("viewGridBtn"),
     filteredCountText: document.getElementById("filteredCountText"),
     contactsList: document.getElementById("contactsList"),
 
-    // Delete Modal
+    // Modal
     deleteModal: document.getElementById("deleteModal"),
     deleteTargetName: document.getElementById("deleteTargetName"),
     cancelDeleteBtn: document.getElementById("cancelDeleteBtn"),
     confirmDeleteBtn: document.getElementById("confirmDeleteBtn"),
 
-    // Toast container
+    // Toast
     toastContainer: document.getElementById("toastContainer")
   };
 }
 
 // ==========================================================================
-// Web Audio API Sound Synthesizer (Zero External Dependencies)
+// Theme Management
 // ==========================================================================
-let audioCtx = null;
-
-function playSound(type = "click") {
-  if (!state.soundEnabled) return;
-  try {
-    if (!audioCtx) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) audioCtx = new AudioContextClass();
-    }
-    if (!audioCtx) return;
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    const now = audioCtx.currentTime;
-
-    if (type === "click") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(400, now);
-      osc.frequency.exponentialRampToValueAtTime(150, now + 0.05);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.start(now);
-      osc.stop(now + 0.05);
-    } else if (type === "success") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(523.25, now); // C5
-      osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
-      osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-      osc.start(now);
-      osc.stop(now + 0.3);
-    } else if (type === "favorite") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(880, now); // A5
-      osc.frequency.exponentialRampToValueAtTime(1320, now + 0.15); // E6
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      osc.start(now);
-      osc.stop(now + 0.2);
-    } else if (type === "delete") {
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(80, now + 0.12);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.start(now);
-      osc.stop(now + 0.12);
-    }
-  } catch (e) {
-    // Audio context silent fallback
-  }
-}
-
-// ==========================================================================
-// Theme & Settings Management
-// ==========================================================================
-function initThemeAndSettings() {
-  // Theme (Dark / Light)
+function initTheme() {
   const savedTheme = localStorage.getItem(THEME_KEY) || "light";
   applyTheme(savedTheme);
-
-  // Accent Color
-  const savedAccent = localStorage.getItem(ACCENT_KEY) || "indigo";
-  applyAccent(savedAccent);
-
-  // Sound
-  const savedSound = localStorage.getItem(SOUND_KEY);
-  state.soundEnabled = savedSound !== null ? savedSound === "true" : true;
-  updateSoundIcon();
-
-  // View Mode
-  const savedView = localStorage.getItem(VIEW_KEY) || "grid";
-  applyViewMode(savedView);
 }
 
 function applyTheme(theme) {
@@ -236,45 +135,17 @@ function applyTheme(theme) {
 }
 
 function toggleTheme() {
-  playSound("click");
   const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
   const newTheme = currentTheme === "dark" ? "light" : "dark";
   applyTheme(newTheme);
-  showToast(`Switched to ${newTheme === "dark" ? "Dark 🌙" : "Light ☀️"} mode`, "info");
 }
 
-function applyAccent(accent) {
-  document.documentElement.setAttribute("data-accent", accent);
-  localStorage.setItem(ACCENT_KEY, accent);
-  elements.accentDots.forEach(dot => {
-    if (dot.dataset.accent === accent) {
-      dot.classList.add("active");
-    } else {
-      dot.classList.remove("active");
-    }
-  });
-}
-
-function toggleSound() {
-  state.soundEnabled = !state.soundEnabled;
-  localStorage.setItem(SOUND_KEY, state.soundEnabled);
-  updateSoundIcon();
-  if (state.soundEnabled) {
-    playSound("click");
-    showToast("Sound effects enabled 🔔", "info");
-  } else {
-    showToast("Sound effects muted 🔕", "info");
-  }
-}
-
-function updateSoundIcon() {
-  if (state.soundEnabled) {
-    if (elements.soundIconOn) elements.soundIconOn.style.display = "block";
-    if (elements.soundIconOff) elements.soundIconOff.style.display = "none";
-  } else {
-    if (elements.soundIconOn) elements.soundIconOn.style.display = "none";
-    if (elements.soundIconOff) elements.soundIconOff.style.display = "block";
-  }
+// ==========================================================================
+// View Mode Management (Table List vs Grid)
+// ==========================================================================
+function initViewMode() {
+  const savedView = localStorage.getItem(VIEW_KEY) || "list";
+  applyViewMode(savedView);
 }
 
 function applyViewMode(mode) {
@@ -282,16 +153,16 @@ function applyViewMode(mode) {
   localStorage.setItem(VIEW_KEY, mode);
   if (!elements.contactsList) return;
 
-  if (mode === "list") {
-    elements.contactsList.classList.remove("layout-grid");
-    elements.contactsList.classList.add("layout-list");
-    if (elements.viewListBtn) elements.viewListBtn.classList.add("active");
-    if (elements.viewGridBtn) elements.viewGridBtn.classList.remove("active");
-  } else {
+  if (mode === "grid") {
     elements.contactsList.classList.remove("layout-list");
     elements.contactsList.classList.add("layout-grid");
     if (elements.viewGridBtn) elements.viewGridBtn.classList.add("active");
     if (elements.viewListBtn) elements.viewListBtn.classList.remove("active");
+  } else {
+    elements.contactsList.classList.remove("layout-grid");
+    elements.contactsList.classList.add("layout-list");
+    if (elements.viewListBtn) elements.viewListBtn.classList.add("active");
+    if (elements.viewGridBtn) elements.viewGridBtn.classList.remove("active");
   }
 }
 
@@ -307,22 +178,20 @@ function loadContacts() {
         state.contacts = parsed
           .filter(c => c && typeof c === "object")
           .map(c => ({
-            id: c.id || "cnt_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
+            id: c.id || "usr_" + Date.now().toString(36),
             name: typeof c.name === "string" ? c.name : "Unnamed Contact",
             phone: typeof c.phone === "string" ? c.phone : "",
             email: typeof c.email === "string" ? c.email : "",
             category: c.category || "General",
-            favorite: Boolean(c.favorite),
             createdAt: c.createdAt || Date.now()
           }));
         return;
       }
     }
   } catch (error) {
-    console.warn("Could not read localStorage:", error);
+    console.warn("Could not read from localStorage:", error);
   }
 
-  // First time launch: use rich seed contacts
   state.contacts = [...DEFAULT_CONTACTS];
   saveContacts();
 }
@@ -332,38 +201,37 @@ function saveContacts() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.contacts));
   } catch (error) {
     console.error("Failed to save to localStorage:", error);
-    showToast("Warning: Local storage write failed", "danger");
+    showToast("Warning: Failed to save changes locally", "danger");
   }
 }
 
 // ==========================================================================
-// Avatar Color Generator & Utilities
+// Avatar Color Utilities (Refined Corporate Palette)
 // ==========================================================================
-const AVATAR_PALETTES = [
-  "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
-  "linear-gradient(135deg, #059669 0%, #10b981 100%)",
-  "linear-gradient(135deg, #d97706 0%, #f59e0b 100%)",
-  "linear-gradient(135deg, #dc2626 0%, #ef4444 100%)",
-  "linear-gradient(135deg, #2563eb 0%, #38bdf8 100%)",
-  "linear-gradient(135deg, #7c2d12 0%, #ea580c 100%)",
-  "linear-gradient(135deg, #4338ca 0%, #6366f1 100%)",
-  "linear-gradient(135deg, #047857 0%, #34d399 100%)",
-  "linear-gradient(135deg, #9333ea 0%, #c084fc 100%)"
+const MONOGRAM_PALETTE = [
+  "#1e293b", // Slate 800
+  "#0f766e", // Teal 700
+  "#1d4ed8", // Blue 700
+  "#3730a3", // Indigo 800
+  "#854d0e", // Yellow 800
+  "#475569", // Slate 600
+  "#0369a1", // Sky 700
+  "#047857"  // Emerald 700
 ];
 
-function getAvatarBackground(name) {
+function getMonogramColor(name) {
   const safeName = typeof name === "string" ? name : "Contact";
   let hash = 0;
   for (let i = 0; i < safeName.length; i++) {
     hash = safeName.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return AVATAR_PALETTES[Math.abs(hash) % AVATAR_PALETTES.length];
+  return MONOGRAM_PALETTE[Math.abs(hash) % MONOGRAM_PALETTE.length];
 }
 
 function getInitials(name) {
-  if (typeof name !== "string") return "?";
+  if (typeof name !== "string") return "--";
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
+  if (parts.length === 0) return "--";
   if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
@@ -379,10 +247,9 @@ function escapeHtml(str) {
 }
 
 function copyToClipboard(text, label = "Item") {
-  playSound("click");
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
-      showToast(`${label} copied to clipboard!`, "info");
+      showToast(`${label} copied to clipboard`, "info");
     }).catch(() => fallbackCopy(text, label));
   } else {
     fallbackCopy(text, label);
@@ -398,38 +265,11 @@ function fallbackCopy(text, label) {
   textarea.select();
   try {
     document.execCommand("copy");
-    showToast(`${label} copied to clipboard!`, "info");
+    showToast(`${label} copied to clipboard`, "info");
   } catch (err) {
     showToast(`Could not copy ${label}`, "danger");
   }
   document.body.removeChild(textarea);
-}
-
-// Generate single vCard (.vcf) format download
-function downloadVCard(contact) {
-  playSound("success");
-  const cleanPhone = (contact.phone || "").replace(/\s+/g, "");
-  const vcfContent = [
-    "BEGIN:VCARD",
-    "VERSION:3.0",
-    `FN:${contact.name || "Contact"}`,
-    `TEL;TYPE=CELL:${cleanPhone}`,
-    `EMAIL;TYPE=INTERNET:${contact.email || ""}`,
-    `NOTE:Category: ${contact.category || "General"}`,
-    "END:VCARD"
-  ].join("\r\n");
-
-  const blob = new Blob([vcfContent], { type: "text/vcard;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  const safeFileName = (contact.name || "contact").replace(/[^a-zA-Z0-9]/g, "_");
-  anchor.href = url;
-  anchor.download = `${safeFileName}.vcf`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
-  showToast(`vCard for "${contact.name}" downloaded!`, "success");
 }
 
 // ==========================================================================
@@ -438,11 +278,11 @@ function downloadVCard(contact) {
 function validateName(value) {
   const trimmed = (value || "").trim();
   if (!trimmed) return "Name is required.";
-  if (trimmed.length < 2) return "Name must be at least 2 characters long.";
+  if (trimmed.length < 2) return "Name must be at least 2 characters.";
   if (trimmed.length > 60) return "Name cannot exceed 60 characters.";
   const nameRegex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
   if (!nameRegex.test(trimmed)) {
-    return "Name should only contain letters, spaces, hyphens, or apostrophes.";
+    return "Name can only contain letters, spaces, hyphens, and apostrophes.";
   }
   return null;
 }
@@ -451,11 +291,11 @@ function validatePhone(value) {
   const trimmed = (value || "").trim();
   if (!trimmed) return "Phone number is required.";
   const rawDigits = trimmed.replace(/\D/g, "");
-  if (rawDigits.length < 7) return "Phone number must contain at least 7 digits.";
+  if (rawDigits.length < 7) return "Phone number must have at least 7 digits.";
   if (rawDigits.length > 16) return "Phone number cannot exceed 16 digits.";
   const phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]*$/;
   if (!phoneRegex.test(trimmed)) {
-    return "Please enter a valid phone number (e.g. +1 555-123-4567).";
+    return "Please enter a valid phone number (e.g. +1 555-019-2834).";
   }
   return null;
 }
@@ -466,7 +306,7 @@ function validateEmail(value) {
   if (trimmed.length > 80) return "Email address cannot exceed 80 characters.";
   const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
   if (!emailRegex.test(trimmed)) {
-    return "Please enter a valid email address (e.g. name@domain.com).";
+    return "Please enter a valid corporate email address.";
   }
   return null;
 }
@@ -513,44 +353,22 @@ function setupLiveValidation() {
 }
 
 // ==========================================================================
-// Rendering Logic
+// Rendering Directory (Table List or Grid)
 // ==========================================================================
-function updateStatistics() {
-  const total = state.contacts.length;
-  const favs = state.contacts.filter(c => c && c.favorite).length;
-  const work = state.contacts.filter(c => c && c.category === "Work").length;
-  const personal = state.contacts.filter(c => c && (c.category === "Family" || c.category === "Friends")).length;
-  const family = state.contacts.filter(c => c && c.category === "Family").length;
-  const friends = state.contacts.filter(c => c && c.category === "Friends").length;
-  const vip = state.contacts.filter(c => c && c.category === "VIP").length;
-
-  if (elements.statTotalContacts) elements.statTotalContacts.textContent = total;
-  if (elements.statTotalFavorites) elements.statTotalFavorites.textContent = favs;
-  if (elements.statWorkContacts) elements.statWorkContacts.textContent = work;
-  if (elements.statPersonalContacts) elements.statPersonalContacts.textContent = personal;
-
-  // Category tab counts
-  if (elements.countCatAll) elements.countCatAll.textContent = total;
-  if (elements.countCatFav) elements.countCatFav.textContent = favs;
-  if (elements.countCatWork) elements.countCatWork.textContent = work;
-  if (elements.countCatFamily) elements.countCatFamily.textContent = family;
-  if (elements.countCatFriends) elements.countCatFriends.textContent = friends;
-  if (elements.countCatVIP) elements.countCatVIP.textContent = vip;
-}
-
 function renderContacts() {
   if (!elements.contactsList) return;
 
-  updateStatistics();
+  const total = state.contacts.length;
+  if (elements.totalContactsBadge) {
+    elements.totalContactsBadge.textContent = `${total} ${total === 1 ? "Contact" : "Contacts"}`;
+  }
 
   const query = (state.searchQuery || "").trim().toLowerCase();
 
-  // 1. Filter by category or favorites
+  // 1. Filter by department
   let list = state.contacts;
-  if (state.activeCategory === "favorites") {
-    list = list.filter(c => c && c.favorite);
-  } else if (state.activeCategory !== "all") {
-    list = list.filter(c => c && c.category === state.activeCategory);
+  if (state.departmentFilter !== "all") {
+    list = list.filter(c => c && c.category === state.departmentFilter);
   }
 
   // 2. Filter by search query (case-insensitive across name, phone, email)
@@ -571,182 +389,192 @@ function renderContacts() {
       return (b.name || "").localeCompare(a.name || "");
     } else if (state.sortBy === "newest") {
       return (b.createdAt || 0) - (a.createdAt || 0);
-    } else if (state.sortBy === "oldest") {
-      return (a.createdAt || 0) - (b.createdAt || 0);
     }
     return 0;
   });
 
-  // Update status meta text
+  // Update status count label
   if (elements.filteredCountText) {
     if (query) {
-      elements.filteredCountText.textContent = `Found ${sorted.length} of ${list.length} contacts matching "${escapeHtml(state.searchQuery)}"`;
+      elements.filteredCountText.textContent = `Showing ${sorted.length} of ${total} entries matching "${escapeHtml(state.searchQuery)}"`;
     } else {
-      elements.filteredCountText.textContent = `Showing ${sorted.length} ${sorted.length === 1 ? "contact" : "contacts"} in ${state.activeCategory === "all" ? "All Contacts" : state.activeCategory}`;
+      elements.filteredCountText.textContent = `Showing ${sorted.length} of ${total} total records`;
     }
   }
 
   elements.contactsList.innerHTML = "";
 
-  // Empty State 1: No contacts in this category
+  // Case 1: Empty Directory
   if (list.length === 0) {
     elements.contactsList.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-state-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="empty-directory">
+        <div class="empty-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
             <circle cx="9" cy="7" r="4"></circle>
             <line x1="23" y1="11" x2="17" y2="11"></line>
           </svg>
         </div>
-        <h4 class="empty-state-title">No Contacts in "${state.activeCategory}"</h4>
-        <p class="empty-state-desc">You don't have any contacts here yet. Use the form on the left to add one!</p>
+        <h3 class="empty-title">No contacts in this department</h3>
+        <p class="empty-desc">No records are registered under "${escapeHtml(state.departmentFilter)}". Add a new contact using the form.</p>
       </div>
     `;
     return;
   }
 
-  // Empty State 2: Search yielded 0 results
+  // Case 2: No search matches
   if (sorted.length === 0) {
     elements.contactsList.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-state-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="empty-directory">
+        <div class="empty-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </div>
-        <h4 class="empty-state-title">No contacts found</h4>
-        <p class="empty-state-desc">No contacts matched your search for "<strong>${escapeHtml(state.searchQuery)}</strong>". Try checking the spelling or clear the search.</p>
+        <h3 class="empty-title">No matching records found</h3>
+        <p class="empty-desc">No contact records matched your search query for "<strong>${escapeHtml(state.searchQuery)}</strong>".</p>
       </div>
     `;
     return;
   }
 
-  // Render cards
+  // Case 3: Render Records
   const fragment = document.createDocumentFragment();
 
   sorted.forEach(contact => {
-    const card = document.createElement("div");
-    card.className = `contact-card ${contact.favorite ? "is-favorite" : ""}`;
-    card.dataset.id = contact.id;
-
     const initials = getInitials(contact.name);
-    const avatarBg = getAvatarBackground(contact.name);
+    const monogramColor = getMonogramColor(contact.name);
     const safeName = escapeHtml(contact.name);
     const safePhone = escapeHtml(contact.phone);
     const safeEmail = escapeHtml(contact.email);
     const category = contact.category || "General";
-    const categoryLower = category.toLowerCase();
+    const categoryClass = category.toLowerCase();
 
-    // Clean phone digits for WhatsApp
-    const rawDigits = (contact.phone || "").replace(/\D/g, "");
-    const waUrl = rawDigits ? `https://wa.me/${rawDigits}` : "#";
+    if (state.viewMode === "grid") {
+      // Grid Card Representation
+      const card = document.createElement("div");
+      card.className = "grid-card";
+      card.dataset.id = contact.id;
 
-    card.innerHTML = `
-      <div class="contact-card-top">
-        <div class="avatar-wrapper">
-          <div class="contact-avatar" style="background: ${avatarBg};" title="${safeName}">
-            ${initials}
+      card.innerHTML = `
+        <div class="grid-card-top">
+          <div class="grid-card-main">
+            <div class="avatar-badge" style="background-color: ${monogramColor};">${initials}</div>
+            <div class="record-name-col">
+              <span class="record-name" title="${safeName}">${safeName}</span>
+            </div>
           </div>
-          ${contact.favorite ? `<span class="avatar-star-badge" title="Favorite">★</span>` : ""}
+          <span class="dept-badge dept-${categoryClass}">${category}</span>
         </div>
-        <div class="contact-header-info">
-          <div class="contact-name-tag">
-            <h3 class="contact-name" title="${safeName}">${safeName}</h3>
-            <span class="category-badge badge-${categoryLower}">${category}</span>
-          </div>
-        </div>
-      </div>
 
-      <div class="contact-body-info">
-        <div class="contact-row-item">
-          <a href="tel:${safePhone.replace(/\s+/g, "")}" class="contact-link-with-icon" title="Call ${safeName}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="grid-card-body">
+          <div class="record-cell-text">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
             </svg>
-            <span>${safePhone}</span>
-          </a>
-          <button type="button" class="btn-mini-copy" data-copy="${safePhone}" data-label="Phone" title="Copy phone number">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-          </button>
-        </div>
+            <a href="tel:${safePhone.replace(/\s+/g, "")}" class="contact-direct-link" title="Call">${safePhone}</a>
+            <button type="button" class="copy-mini-btn" data-copy="${safePhone}" data-label="Phone" title="Copy phone">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          </div>
 
-        <div class="contact-row-item">
-          <a href="mailto:${safeEmail}" class="contact-link-with-icon" title="Email ${safeName}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="record-cell-text">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
               <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
-            <span>${safeEmail}</span>
-          </a>
-          <button type="button" class="btn-mini-copy" data-copy="${safeEmail}" data-label="Email" title="Copy email address">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="card-action-bar">
-        <div class="quick-connect-group">
-          ${rawDigits ? `
-            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-icon-action btn-whatsapp-action" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.668-.699c.969.585 1.961.948 2.792.948h.005c3.179 0 5.767-2.586 5.767-5.766.001-3.18-2.587-5.734-5.772-5.734zm0-2.172c4.394 0 7.954 3.56 7.954 7.954 0 4.395-3.56 7.954-7.954 7.954-1.282 0-2.493-.314-3.578-.871l-5.453 1.429 1.455-5.321c-.637-1.127-.978-2.404-.978-3.191 0-4.394 3.56-7.954 7.954-7.954z"/>
+            <a href="mailto:${safeEmail}" class="contact-direct-link" title="Email">${safeEmail}</a>
+            <button type="button" class="copy-mini-btn" data-copy="${safeEmail}" data-label="Email" title="Copy email">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
-            </a>
-          ` : ""}
-          <button type="button" class="btn-icon-action btn-vcf-action" data-vcf-id="${contact.id}" title="Download vCard (.vcf) for Phone" aria-label="Download vCard">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-          </button>
+            </button>
+          </div>
         </div>
 
-        <div class="management-group">
-          <!-- Favorite Star -->
-          <button type="button" class="btn-icon-action btn-star-action ${contact.favorite ? "active" : ""}" data-star-id="${contact.id}" title="${contact.favorite ? "Remove from favorites" : "Add to favorites"}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="${contact.favorite ? "#f59e0b" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-            </svg>
-          </button>
-
-          <!-- Edit -->
-          <button type="button" class="btn-icon-action btn-edit-action" data-edit-id="${contact.id}" title="Edit contact">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="grid-card-footer">
+          <button type="button" class="btn-table-action" data-edit-id="${contact.id}" title="Edit contact" aria-label="Edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
             </svg>
           </button>
-
-          <!-- Delete -->
-          <button type="button" class="btn-icon-action btn-delete-action" data-delete-id="${contact.id}" title="Delete contact">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="btn-table-action btn-delete-action" data-delete-id="${contact.id}" title="Delete contact" aria-label="Delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="3 6 5 6 21 6"></polyline>
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              <line x1="10" y1="11" x2="10" y2="17"></line>
-              <line x1="14" y1="11" x2="14" y2="17"></line>
             </svg>
           </button>
         </div>
-      </div>
-    `;
+      `;
+      fragment.appendChild(card);
+    } else {
+      // Table List Row Representation
+      const row = document.createElement("div");
+      row.className = "record-row";
+      row.dataset.id = contact.id;
 
-    fragment.appendChild(card);
+      row.innerHTML = `
+        <div class="record-cell-primary">
+          <div class="avatar-badge" style="background-color: ${monogramColor};">${initials}</div>
+          <div class="record-name-col">
+            <span class="record-name" title="${safeName}">${safeName}</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="dept-badge dept-${categoryClass}">${category}</span>
+        </div>
+
+        <div class="record-cell-text">
+          <a href="tel:${safePhone.replace(/\s+/g, "")}" class="contact-direct-link" title="Call ${safeName}">${safePhone}</a>
+          <button type="button" class="copy-mini-btn" data-copy="${safePhone}" data-label="Phone" title="Copy phone">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="record-cell-text">
+          <a href="mailto:${safeEmail}" class="contact-direct-link" title="Email ${safeName}">${safeEmail}</a>
+          <button type="button" class="copy-mini-btn" data-copy="${safeEmail}" data-label="Email" title="Copy email">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="record-actions">
+          <button type="button" class="btn-table-action" data-edit-id="${contact.id}" title="Edit contact" aria-label="Edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn-table-action btn-delete-action" data-delete-id="${contact.id}" title="Delete contact" aria-label="Delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      `;
+      fragment.appendChild(row);
+    }
   });
 
   elements.contactsList.appendChild(fragment);
 }
 
 // ==========================================================================
-// Toast Notification System
+// Toast System
 // ==========================================================================
 function showToast(message, type = "success") {
   if (!elements.toastContainer) return;
@@ -757,22 +585,21 @@ function showToast(message, type = "success") {
   let iconSvg = "";
   if (type === "success") {
     iconSvg = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
     `;
   } else if (type === "danger") {
     iconSvg = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"></circle>
-        <line x1="15" y1="9" x2="9" y2="15"></line>
-        <line x1="9" y1="9" x2="15" y2="15"></line>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
       </svg>
     `;
   } else {
     iconSvg = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="12" y1="16" x2="12" y2="12"></line>
         <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -790,24 +617,22 @@ function showToast(message, type = "success") {
   setTimeout(() => {
     toast.classList.add("toast-exit");
     toast.addEventListener("transitionend", () => toast.remove());
-  }, 3200);
+  }, 3000);
 }
 
 // ==========================================================================
 // Add & Edit Contact Operations
 // ==========================================================================
 function setFormEditMode(contact) {
-  playSound("click");
   state.editingContactId = contact.id;
   elements.editContactId.value = contact.id;
   elements.nameInput.value = contact.name || "";
   elements.phoneInput.value = contact.phone || "";
   elements.emailInput.value = contact.email || "";
   if (elements.categorySelect) elements.categorySelect.value = contact.category || "General";
-  elements.favoriteInput.checked = Boolean(contact.favorite);
 
   elements.formCardTitle.textContent = "Edit Contact";
-  elements.formModeHint.textContent = `Updating details for "${contact.name}"`;
+  elements.formModeHint.textContent = `Modifying contact details for ${contact.name}`;
   elements.submitBtnText.textContent = "Update Contact";
   elements.clearFormBtn.textContent = "Cancel";
 
@@ -824,11 +649,10 @@ function resetFormToAddMode() {
   if (elements.editContactId) elements.editContactId.value = "";
   if (elements.form) elements.form.reset();
   if (elements.categorySelect) elements.categorySelect.value = "General";
-  if (elements.favoriteInput) elements.favoriteInput.checked = false;
 
   if (elements.formCardTitle) elements.formCardTitle.textContent = "Add New Contact";
-  if (elements.formModeHint) elements.formModeHint.textContent = "Enter contact information below";
-  if (elements.submitBtnText) elements.submitBtnText.textContent = "Add Contact";
+  if (elements.formModeHint) elements.formModeHint.textContent = "Enter contact information into the fields below.";
+  if (elements.submitBtnText) elements.submitBtnText.textContent = "Save Contact";
   if (elements.clearFormBtn) elements.clearFormBtn.textContent = "Clear";
 
   clearValidationErrors();
@@ -841,7 +665,6 @@ function handleFormSubmit(event) {
   const phoneVal = elements.phoneInput.value;
   const emailVal = elements.emailInput.value;
   const categoryVal = elements.categorySelect ? elements.categorySelect.value : "General";
-  const isFavorite = elements.favoriteInput.checked;
 
   const nameError = validateName(nameVal);
   const phoneError = validatePhone(phoneVal);
@@ -865,7 +688,7 @@ function handleFormSubmit(event) {
   }
 
   if (state.editingContactId) {
-    // Edit existing contact
+    // Update existing contact
     const idx = state.contacts.findIndex(c => c && c.id === state.editingContactId);
     if (idx !== -1) {
       state.contacts[idx] = {
@@ -873,28 +696,24 @@ function handleFormSubmit(event) {
         name: nameVal.trim(),
         phone: phoneVal.trim(),
         email: emailVal.trim(),
-        category: categoryVal,
-        favorite: isFavorite
+        category: categoryVal
       };
       saveContacts();
-      playSound("success");
-      showToast(`Contact "${nameVal.trim()}" updated successfully!`, "success");
+      showToast(`Contact "${nameVal.trim()}" updated successfully`, "success");
     }
   } else {
     // Add new contact
     const newContact = {
-      id: "cnt_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
+      id: "usr_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 5),
       name: nameVal.trim(),
       phone: phoneVal.trim(),
       email: emailVal.trim(),
       category: categoryVal,
-      favorite: isFavorite,
       createdAt: Date.now()
     };
     state.contacts.unshift(newContact);
     saveContacts();
-    playSound("success");
-    showToast(`Contact "${newContact.name}" added to ${categoryVal}!`, "success");
+    showToast(`Contact "${newContact.name}" added to directory`, "success");
   }
 
   resetFormToAddMode();
@@ -902,94 +721,47 @@ function handleFormSubmit(event) {
 }
 
 function handleClearOrCancel() {
-  playSound("click");
   resetFormToAddMode();
   if (elements.nameInput) elements.nameInput.focus();
 }
 
 // ==========================================================================
-// Tabs, Categories & Search
+// Filtering & Searching
 // ==========================================================================
-function handleCategorySwitch(catName) {
-  playSound("click");
-  state.activeCategory = catName;
-  elements.categoryPills.forEach(pill => {
-    if (pill.dataset.category === catName) {
-      pill.classList.add("active");
-    } else {
-      pill.classList.remove("active");
-    }
-  });
-  renderContacts();
-}
-
 function handleSearchInput(event) {
   state.searchQuery = event.target.value;
-  const searchBox = elements.searchInput.closest(".search-box");
-  if (searchBox) {
+  const searchContainer = elements.searchInput ? elements.searchInput.closest(".search-container") : null;
+  if (searchContainer) {
     if (state.searchQuery.length > 0) {
-      searchBox.classList.add("has-query");
+      searchContainer.classList.add("has-query");
     } else {
-      searchBox.classList.remove("has-query");
+      searchContainer.classList.remove("has-query");
     }
   }
   renderContacts();
 }
 
 function handleClearSearch() {
-  playSound("click");
   if (elements.searchInput) elements.searchInput.value = "";
   state.searchQuery = "";
-  const searchBox = elements.searchInput ? elements.searchInput.closest(".search-box") : null;
-  if (searchBox) searchBox.classList.remove("has-query");
+  const searchContainer = elements.searchInput ? elements.searchInput.closest(".search-container") : null;
+  if (searchContainer) searchContainer.classList.remove("has-query");
   if (elements.searchInput) elements.searchInput.focus();
   renderContacts();
 }
 
 // ==========================================================================
-// Card Actions
+// Card & Row Event Delegation
 // ==========================================================================
-function toggleFavorite(contactId) {
-  const contact = state.contacts.find(c => c && c.id === contactId);
-  if (!contact) return;
-
-  contact.favorite = !contact.favorite;
-  saveContacts();
-  playSound(contact.favorite ? "favorite" : "click");
-  renderContacts();
-
-  showToast(
-    contact.favorite
-      ? `"${contact.name}" added to Favorites ★`
-      : `"${contact.name}" removed from Favorites`,
-    "info"
-  );
-}
-
-function handleContactListClick(event) {
+function handleDirectoryClick(event) {
   // 1. Copy Mini Button
-  const copyBtn = event.target.closest(".btn-mini-copy");
+  const copyBtn = event.target.closest(".copy-mini-btn");
   if (copyBtn) {
     copyToClipboard(copyBtn.dataset.copy, copyBtn.dataset.label);
     return;
   }
 
-  // 2. Favorite Button
-  const starBtn = event.target.closest("[data-star-id]");
-  if (starBtn) {
-    toggleFavorite(starBtn.dataset.starId);
-    return;
-  }
-
-  // 3. vCard Download Button
-  const vcfBtn = event.target.closest("[data-vcf-id]");
-  if (vcfBtn) {
-    const contact = state.contacts.find(c => c && c.id === vcfBtn.dataset.vcfId);
-    if (contact) downloadVCard(contact);
-    return;
-  }
-
-  // 4. Edit Button
+  // 2. Edit Action
   const editBtn = event.target.closest("[data-edit-id]");
   if (editBtn) {
     const contact = state.contacts.find(c => c && c.id === editBtn.dataset.editId);
@@ -997,7 +769,7 @@ function handleContactListClick(event) {
     return;
   }
 
-  // 5. Delete Button
+  // 3. Delete Action
   const deleteBtn = event.target.closest("[data-delete-id]");
   if (deleteBtn) {
     openDeleteModal(deleteBtn.dataset.deleteId);
@@ -1006,10 +778,9 @@ function handleContactListClick(event) {
 }
 
 // ==========================================================================
-// Delete Confirmation Modal
+// Delete Modal Flow
 // ==========================================================================
 function openDeleteModal(contactId) {
-  playSound("click");
   const contact = state.contacts.find(c => c && c.id === contactId);
   if (!contact) return;
 
@@ -1027,7 +798,6 @@ function openDeleteModal(contactId) {
 }
 
 function closeDeleteModal() {
-  playSound("click");
   if (elements.deleteModal) {
     elements.deleteModal.classList.remove("active");
     elements.deleteModal.setAttribute("aria-hidden", "true");
@@ -1049,32 +819,40 @@ function confirmDelete() {
   }
 
   closeDeleteModal();
-  playSound("delete");
   renderContacts();
 
-  showToast(`Contact "${deletedName}" has been deleted.`, "danger");
+  showToast(`Contact "${deletedName}" was deleted`, "danger");
 }
 
 // ==========================================================================
-// Backup Import & Export Operations
+// Data Export (CSV & JSON)
 // ==========================================================================
 function exportContacts() {
-  playSound("success");
   if (state.contacts.length === 0) {
-    showToast("No contacts to export!", "danger");
+    showToast("No contacts to export", "danger");
     return;
   }
 
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.contacts, null, 2));
-  const downloadAnchor = document.createElement("a");
-  const dateStr = new Date().toISOString().split("T")[0];
-  downloadAnchor.setAttribute("href", dataStr);
-  downloadAnchor.setAttribute("download", `contacts-backup-${dateStr}.json`);
-  document.body.appendChild(downloadAnchor);
-  downloadAnchor.click();
-  downloadAnchor.remove();
+  // Build clean CSV
+  const headers = ["Name", "Phone", "Email", "Department"];
+  const rows = state.contacts.map(c => [
+    `"${(c.name || "").replace(/"/g, '""')}"`,
+    `"${(c.phone || "").replace(/"/g, '""')}"`,
+    `"${(c.email || "").replace(/"/g, '""')}"`,
+    `"${(c.category || "General").replace(/"/g, '""')}"`
+  ]);
 
-  showToast(`Exported ${state.contacts.length} contacts as JSON!`, "success");
+  const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  const dateStr = new Date().toISOString().split("T")[0];
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", `contacts-export-${dateStr}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  showToast(`Exported ${state.contacts.length} contacts to CSV`, "success");
 }
 
 function handleImportFile(event) {
@@ -1088,7 +866,7 @@ function handleImportFile(event) {
       if (Array.isArray(imported)) {
         const validContacts = imported.filter(c => c && typeof c === "object" && c.name && c.phone && c.email);
         if (validContacts.length === 0) {
-          showToast("No valid contacts found in JSON.", "danger");
+          showToast("No valid contacts found in JSON", "danger");
           return;
         }
 
@@ -1096,7 +874,7 @@ function handleImportFile(event) {
         let addedCount = 0;
         validContacts.forEach(c => {
           if (!c.id || existingIds.has(c.id)) {
-            c.id = "cnt_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+            c.id = "usr_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
           }
           state.contacts.unshift({
             id: c.id,
@@ -1104,7 +882,6 @@ function handleImportFile(event) {
             phone: String(c.phone).trim(),
             email: String(c.email).trim(),
             category: c.category || "General",
-            favorite: Boolean(c.favorite),
             createdAt: c.createdAt || Date.now()
           });
           existingIds.add(c.id);
@@ -1112,14 +889,13 @@ function handleImportFile(event) {
         });
 
         saveContacts();
-        playSound("success");
         renderContacts();
-        showToast(`Successfully imported ${addedCount} contacts!`, "success");
+        showToast(`Successfully imported ${addedCount} records`, "success");
       } else {
-        showToast("Invalid JSON structure.", "danger");
+        showToast("Invalid JSON structure", "danger");
       }
     } catch (err) {
-      showToast("Failed to parse JSON file.", "danger");
+      showToast("Failed to parse JSON file", "danger");
     }
     if (elements.importFileInput) elements.importFileInput.value = "";
   };
@@ -1127,57 +903,47 @@ function handleImportFile(event) {
 }
 
 // ==========================================================================
-// Initialization
+// Application Bootstrap
 // ==========================================================================
 function init() {
   cacheDOMElements();
-  initThemeAndSettings();
+  initTheme();
+  initViewMode();
   loadContacts();
   setupLiveValidation();
 
-  // Theme & Accent Listeners
+  // Theme toggle
   if (elements.themeToggleBtn) elements.themeToggleBtn.addEventListener("click", toggleTheme);
-  if (elements.soundToggleBtn) elements.soundToggleBtn.addEventListener("click", toggleSound);
-  elements.accentDots.forEach(dot => {
-    dot.addEventListener("click", () => {
-      playSound("click");
-      applyAccent(dot.dataset.accent);
-    });
-  });
 
-  // View Mode Listeners
-  if (elements.viewGridBtn) elements.viewGridBtn.addEventListener("click", () => {
-    playSound("click");
-    applyViewMode("grid");
-  });
-  if (elements.viewListBtn) elements.viewListBtn.addEventListener("click", () => {
-    playSound("click");
-    applyViewMode("list");
-  });
+  // View Mode switches
+  if (elements.viewListBtn) elements.viewListBtn.addEventListener("click", () => applyViewMode("list"));
+  if (elements.viewGridBtn) elements.viewGridBtn.addEventListener("click", () => applyViewMode("grid"));
 
-  // Sorting Listener
+  // Sorting
   if (elements.sortSelect) {
     elements.sortSelect.addEventListener("change", (e) => {
-      playSound("click");
       state.sortBy = e.target.value;
       renderContacts();
     });
   }
 
-  // Category Pills
-  elements.categoryPills.forEach(pill => {
-    pill.addEventListener("click", () => handleCategorySwitch(pill.dataset.category));
-  });
+  // Department filter
+  if (elements.departmentFilter) {
+    elements.departmentFilter.addEventListener("change", (e) => {
+      state.departmentFilter = e.target.value;
+      renderContacts();
+    });
+  }
 
-  // Form Submissions
+  // Form events
   if (elements.form) elements.form.addEventListener("submit", handleFormSubmit);
   if (elements.clearFormBtn) elements.clearFormBtn.addEventListener("click", handleClearOrCancel);
 
-  // Search
+  // Search events
   if (elements.searchInput) elements.searchInput.addEventListener("input", handleSearchInput);
   if (elements.searchClearBtn) elements.searchClearBtn.addEventListener("click", handleClearSearch);
 
-  // Keyboard shortcut: '/' focuses search
+  // Keyboard shortcut '/' focuses search
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && document.activeElement !== elements.searchInput && document.activeElement.tagName !== "INPUT") {
       e.preventDefault();
@@ -1185,8 +951,8 @@ function init() {
     }
   });
 
-  // Delegated contact item actions
-  if (elements.contactsList) elements.contactsList.addEventListener("click", handleContactListClick);
+  // Table directory clicks delegation
+  if (elements.contactsList) elements.contactsList.addEventListener("click", handleDirectoryClick);
 
   // Export / Import
   if (elements.exportBtn) elements.exportBtn.addEventListener("click", exportContacts);
@@ -1212,10 +978,9 @@ function init() {
   });
 
   renderContacts();
-  console.log("Creative Contact Book loaded successfully.");
+  console.log("Enterprise Contact Directory initialized.");
 }
 
-// Robust execution trigger
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", init);
 } else {

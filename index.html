@@ -1,69 +1,45 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-accent="indigo">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contact Book - Creative & Modern Contact Management</title>
-  <meta name="description" content="A creative, interactive, and beautiful contact management application with dark mode, WhatsApp integration, and vCard export." />
+  <title>Contacts Directory - Professional Contact Management</title>
+  <meta name="description" content="An enterprise-grade, professional contact management system built with HTML5, CSS3, and modern JavaScript." />
   <link rel="stylesheet" href="style.css" />
-  <!-- Google Fonts -->
+  <!-- Professional Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-  <!-- Ambient Background Animated Glow Orbs -->
-  <div class="ambient-orb orb-1"></div>
-  <div class="ambient-orb orb-2"></div>
-  <div class="ambient-orb orb-3"></div>
-
-  <div class="app-container">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="header-brand">
-        <div class="brand-icon">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+  <!-- Top Navigation Header -->
+  <header class="app-navbar">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <line x1="20" y1="8" x2="20" y2="14"></line>
+            <line x1="23" y1="11" x2="17" y2="11"></line>
           </svg>
         </div>
-        <div>
-          <div class="brand-title-row">
-            <h1 class="brand-title">Contact Book</h1>
-            <span class="pro-chip">PRO</span>
-          </div>
-          <p class="brand-subtitle">Smart, interactive & creative contact management</p>
+        <div class="brand-text">
+          <span class="brand-title">Contact Directory</span>
+          <span class="brand-tag">Enterprise CRM</span>
         </div>
       </div>
 
-      <!-- Controls: Theme, Color Accent, Sound, Export/Import -->
-      <div class="header-controls">
-        <!-- Color Accent Selector -->
-        <div class="accent-picker" title="Change Accent Color">
-          <button type="button" class="accent-dot dot-indigo active" data-accent="indigo" title="Indigo Theme"></button>
-          <button type="button" class="accent-dot dot-emerald" data-accent="emerald" title="Emerald Theme"></button>
-          <button type="button" class="accent-dot dot-sunset" data-accent="sunset" title="Sunset Theme"></button>
-          <button type="button" class="accent-dot dot-cyber" data-accent="cyber" title="Cyber Cyan Theme"></button>
+      <div class="nav-actions">
+        <div class="nav-stats">
+          <span class="status-indicator"></span>
+          <span class="stats-text" id="totalContactsBadge">0 Contacts</span>
         </div>
 
-        <!-- Sound FX Toggle Button -->
-        <button type="button" class="icon-toggle-btn" id="soundToggleBtn" title="Toggle audio feedback" aria-label="Toggle audio feedback">
-          <svg id="soundIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          </svg>
-          <svg id="soundIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
+        <div class="nav-divider"></div>
 
-        <!-- Dark / Light Mode Toggle Button -->
-        <button type="button" class="icon-toggle-btn" id="themeToggleBtn" title="Switch Light/Dark Mode" aria-label="Switch Light/Dark Mode">
-          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="btn-nav-action" id="themeToggleBtn" title="Toggle theme (Light / Dark)" aria-label="Toggle theme">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -74,254 +50,177 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
-          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
 
-        <!-- Export & Import Buttons -->
-        <div class="action-btn-group">
-          <button type="button" class="btn btn-outline-sm" id="exportBtn" title="Export contacts backup">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Export</span>
-          </button>
-          <button type="button" class="btn btn-outline-sm" id="importBtn" title="Import contacts JSON">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            <span>Import</span>
-          </button>
-          <input type="file" id="importFileInput" accept=".json" style="display: none;" />
-        </div>
-      </div>
-    </header>
-
-    <!-- Quick Stats Bar -->
-    <div class="quick-stats-bar">
-      <div class="stat-card">
-        <div class="stat-icon stat-icon-blue">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
+        <button type="button" class="btn-nav" id="exportBtn" title="Export contacts data to CSV/JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-        </div>
-        <div class="stat-info">
-          <span class="stat-number" id="statTotalContacts">0</span>
-          <span class="stat-label">Total Contacts</span>
-        </div>
-      </div>
+          <span>Export</span>
+        </button>
 
-      <div class="stat-card">
-        <div class="stat-icon stat-icon-amber">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        <button type="button" class="btn-nav" id="importBtn" title="Import contacts data from JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
           </svg>
-        </div>
-        <div class="stat-info">
-          <span class="stat-number" id="statTotalFavorites">0</span>
-          <span class="stat-label">Favorites</span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon stat-icon-purple">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-          </svg>
-        </div>
-        <div class="stat-info">
-          <span class="stat-number" id="statWorkContacts">0</span>
-          <span class="stat-label">Work</span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon stat-icon-green">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-          </svg>
-        </div>
-        <div class="stat-info">
-          <span class="stat-number" id="statPersonalContacts">0</span>
-          <span class="stat-label">Personal / Friends</span>
-        </div>
+          <span>Import</span>
+        </button>
+        <input type="file" id="importFileInput" accept=".json" style="display: none;" />
       </div>
     </div>
+  </header>
 
-    <!-- Main Content Layout -->
-    <main class="main-layout">
-      <!-- Left Column: Add / Edit Contact Form Card -->
-      <section class="card form-card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <div class="card-title-icon" id="formHeaderIconWrapper">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <line x1="20" y1="8" x2="20" y2="14"></line>
-                <line x1="23" y1="11" x2="17" y2="11"></line>
-              </svg>
-            </div>
-            <div>
-              <h2 class="card-title" id="formCardTitle">Add New Contact</h2>
-              <span class="form-hint" id="formModeHint">Enter contact information below</span>
-            </div>
+  <!-- Main Content Layout -->
+  <div class="app-main-wrapper">
+    <main class="app-layout">
+      <!-- Left Column: Form Panel -->
+      <aside class="panel form-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title" id="formCardTitle">Add New Contact</h2>
+            <p class="panel-subtitle" id="formModeHint">Enter contact information into the fields below.</p>
           </div>
         </div>
 
-        <form id="contactForm" novalidate>
+        <form id="contactForm" class="clean-form" novalidate>
           <input type="hidden" id="editContactId" value="" />
 
           <!-- Full Name -->
-          <div class="form-group" id="nameGroup">
-            <label for="contactName">Full Name</label>
-            <div class="input-wrapper">
-              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
+          <div class="field-group" id="nameGroup">
+            <label for="contactName" class="field-label">Full Name <span class="required-star">*</span></label>
+            <div class="field-input-box">
               <input
                 type="text"
                 id="contactName"
                 name="name"
-                placeholder="e.g. Maya Patel"
+                class="field-input"
+                placeholder="e.g. Eleanor Vance"
                 autocomplete="off"
               />
             </div>
-            <span class="error-msg" id="nameError"></span>
+            <span class="field-error" id="nameError"></span>
           </div>
 
           <!-- Phone Number -->
-          <div class="form-group" id="phoneGroup">
-            <label for="contactPhone">Phone Number</label>
-            <div class="input-wrapper">
-              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-              </svg>
+          <div class="field-group" id="phoneGroup">
+            <label for="contactPhone" class="field-label">Phone Number <span class="required-star">*</span></label>
+            <div class="field-input-box">
               <input
                 type="tel"
                 id="contactPhone"
                 name="phone"
-                placeholder="e.g. +91 98765 43210 or 555-0199"
+                class="field-input"
+                placeholder="e.g. +1 (555) 019-2834"
                 autocomplete="off"
               />
             </div>
-            <span class="error-msg" id="phoneError"></span>
+            <span class="field-error" id="phoneError"></span>
           </div>
 
           <!-- Email Address -->
-          <div class="form-group" id="emailGroup">
-            <label for="contactEmail">Email Address</label>
-            <div class="input-wrapper">
-              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
+          <div class="field-group" id="emailGroup">
+            <label for="contactEmail" class="field-label">Email Address <span class="required-star">*</span></label>
+            <div class="field-input-box">
               <input
                 type="email"
                 id="contactEmail"
                 name="email"
-                placeholder="e.g. maya.patel@example.com"
+                class="field-input"
+                placeholder="e.g. eleanor.vance@company.com"
                 autocomplete="off"
               />
             </div>
-            <span class="error-msg" id="emailError"></span>
+            <span class="field-error" id="emailError"></span>
           </div>
 
-          <!-- Category Selection -->
-          <div class="form-group" id="categoryGroup">
-            <label for="contactCategory">Category Tag</label>
-            <div class="input-wrapper">
-              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                <line x1="7" y1="7" x2="7.01" y2="7"></line>
-              </svg>
-              <select id="contactCategory" name="category" class="custom-select">
-                <option value="General">💼 General</option>
-                <option value="Work">🏢 Work</option>
-                <option value="Family">🏡 Family</option>
-                <option value="Friends">🎉 Friends</option>
-                <option value="VIP">⭐ VIP</option>
+          <!-- Department / Group Selection -->
+          <div class="field-group" id="categoryGroup">
+            <label for="contactCategory" class="field-label">Department / Group</label>
+            <div class="field-input-box">
+              <select id="contactCategory" name="category" class="field-select">
+                <option value="General">General</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Management">Management</option>
+                <option value="Sales">Sales</option>
+                <option value="Design">Design</option>
+                <option value="Client">Client</option>
               </select>
             </div>
           </div>
 
-          <!-- Favorite Toggle checkbox -->
-          <div class="form-checkbox-group">
-            <label class="custom-checkbox-label" for="contactFavorite">
-              <input type="checkbox" id="contactFavorite" name="favorite" />
-              <span class="checkbox-custom"></span>
-              <span class="checkbox-text">Star as Favorite Contact ★</span>
-            </label>
-          </div>
-
-          <div class="form-actions">
+          <!-- Form Buttons -->
+          <div class="form-btn-row">
             <button type="submit" class="btn btn-primary" id="addContactBtn">
-              <svg id="submitBtnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
-              <span id="submitBtnText">Add Contact</span>
+              <span id="submitBtnText">Save Contact</span>
             </button>
-            <button type="button" class="btn btn-secondary" id="clearFormBtn">Clear</button>
+            <button type="button" class="btn btn-outline" id="clearFormBtn">Clear</button>
           </div>
         </form>
-      </section>
+      </aside>
 
-      <!-- Right Column: View & Search Contacts Section -->
-      <section class="card contacts-card">
-        <!-- Search, Sort & View-Mode Toolbar -->
-        <div class="contacts-toolbar-top">
-          <div class="search-box">
-            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Right Column: Directory List Panel -->
+      <section class="panel directory-panel">
+        <!-- Directory Header Toolbar -->
+        <div class="directory-toolbar">
+          <div class="search-container">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
             <input
               type="text"
               id="searchInput"
-              placeholder="Search by name, phone, or email..."
-              aria-label="Search contacts"
+              class="search-input"
+              placeholder="Search directory by name, phone, or email..."
+              aria-label="Search directory"
               autocomplete="off"
             />
             <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear search" title="Clear search">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
             </button>
           </div>
 
-          <div class="toolbar-controls">
-            <!-- Sort Dropdown -->
-            <div class="sort-wrapper">
-              <select id="sortSelect" aria-label="Sort contacts">
-                <option value="name-asc">Name (A → Z)</option>
-                <option value="name-desc">Name (Z → A)</option>
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
+          <div class="toolbar-actions">
+            <!-- Filter by Department -->
+            <div class="filter-box">
+              <select id="departmentFilter" class="select-sm" aria-label="Filter by department">
+                <option value="all">All Departments</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Management">Management</option>
+                <option value="Sales">Sales</option>
+                <option value="Design">Design</option>
+                <option value="Client">Client</option>
+                <option value="General">General</option>
               </select>
             </div>
 
-            <!-- View Mode Switch: Grid vs List -->
-            <div class="view-mode-toggle">
-              <button type="button" class="view-btn active" id="viewGridBtn" title="Grid View" aria-label="Grid View">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="14" width="7" height="7"></rect>
-                  <rect x="3" y="14" width="7" height="7"></rect>
-                </svg>
-              </button>
-              <button type="button" class="view-btn" id="viewListBtn" title="Compact List View" aria-label="Compact List View">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Sort By -->
+            <div class="sort-box">
+              <select id="sortSelect" class="select-sm" aria-label="Sort contacts">
+                <option value="name-asc">Name: A to Z</option>
+                <option value="name-desc">Name: Z to A</option>
+                <option value="newest">Recently Added</option>
+              </select>
+            </div>
+
+            <!-- View Switcher -->
+            <div class="view-switch-group">
+              <button type="button" class="view-switch-btn active" id="viewListBtn" title="List View" aria-label="List View">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="8" y1="6" x2="21" y2="6"></line>
                   <line x1="8" y1="12" x2="21" y2="12"></line>
                   <line x1="8" y1="18" x2="21" y2="18"></line>
@@ -330,76 +229,58 @@
                   <line x1="3" y1="18" x2="3.01" y2="18"></line>
                 </svg>
               </button>
+              <button type="button" class="view-switch-btn" id="viewGridBtn" title="Grid Cards View" aria-label="Grid Cards View">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Filter Category Tabs -->
-        <div class="category-pills-row" id="categoryTabs">
-          <button type="button" class="cat-pill active" data-category="all">
-            <span>All</span>
-            <span class="cat-count" id="countCatAll">0</span>
-          </button>
-          <button type="button" class="cat-pill" data-category="favorites">
-            <span>★ Favorites</span>
-            <span class="cat-count" id="countCatFav">0</span>
-          </button>
-          <button type="button" class="cat-pill" data-category="Work">
-            <span>🏢 Work</span>
-            <span class="cat-count" id="countCatWork">0</span>
-          </button>
-          <button type="button" class="cat-pill" data-category="Family">
-            <span>🏡 Family</span>
-            <span class="cat-count" id="countCatFamily">0</span>
-          </button>
-          <button type="button" class="cat-pill" data-category="Friends">
-            <span>🎉 Friends</span>
-            <span class="cat-count" id="countCatFriends">0</span>
-          </button>
-          <button type="button" class="cat-pill" data-category="VIP">
-            <span>⭐ VIP</span>
-            <span class="cat-count" id="countCatVIP">0</span>
-          </button>
+        <!-- Directory Meta Row -->
+        <div class="directory-meta">
+          <span class="meta-count" id="filteredCountText">Loading directory...</span>
         </div>
 
-        <!-- Search Status text -->
-        <div class="contacts-meta-row">
-          <span id="filteredCountText">Loading contacts...</span>
-        </div>
-
-        <!-- Contact Cards Container (Grid or List) -->
-        <div class="contacts-container layout-grid" id="contactsList" role="region" aria-live="polite">
+        <!-- Contact Directory Records -->
+        <div class="directory-container layout-list" id="contactsList" role="region" aria-live="polite">
           <!-- Populated dynamically via JavaScript -->
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Delete Confirmation Modal Dialog -->
+  <!-- Professional Delete Confirmation Modal -->
   <div class="modal-overlay" id="deleteModal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-describedby="modalDesc">
     <div class="modal-dialog">
       <div class="modal-header">
-        <div class="modal-icon-danger">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 6h18"></path>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            <line x1="10" y1="11" x2="10" y2="17"></line>
-            <line x1="14" y1="11" x2="14" y2="17"></line>
+        <div class="modal-badge-danger">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
         </div>
-        <h3 id="modalTitle">Delete Contact</h3>
+        <div>
+          <h3 class="modal-title" id="modalTitle">Delete Contact</h3>
+          <p class="modal-subtitle">This action cannot be undone.</p>
+        </div>
       </div>
       <div class="modal-body">
-        <p id="modalDesc">Are you sure you want to delete <strong id="deleteTargetName">this contact</strong>? This action cannot be undone.</p>
+        <p id="modalDesc">Are you sure you want to delete <strong id="deleteTargetName">this contact</strong> from your directory?</p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-outline" id="cancelDeleteBtn">Cancel</button>
         <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Contact</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
+  <!-- Sonner-style Sleek Toast Notification Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
   <script src="app.js"></script>

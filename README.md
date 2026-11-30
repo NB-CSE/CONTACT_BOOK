@@ -1,43 +1,34 @@
-# Simple Contact Book (Creative Edition)
+# Contact Directory (Enterprise CRM Edition)
 
-A modern, responsive, and intuitive web-based contact management application built with **HTML5**, **CSS3**, and **Vanilla JavaScript**.
-
----
-
-## 🌟 Key Features
-
-### 📋 Core Functional Features (PRD Task 5)
-- **Add New Contact:** Clean form with real-time validation for Name, Phone, and Email fields, plus instant success toast notification.
-- **View All Contacts:** Structured card list with dynamic colorful monogram avatars, direct `tel:` and `mailto:` links, and responsive grid layout.
-- **Live Search:** Instant dynamic filtering by contact name (and phone/email), completely case-insensitive with clear button (`✕`) and empty state message.
-- **Delete Contact:** Delete button on each card protected by an accessible confirmation modal dialog. Removes contact immediately from view and storage.
-- **Data Persistence:** Automatic synchronization with browser `localStorage`. Includes realistic seed contacts on first load.
-
-### 🎨 Creative Enhancements
-- **★ Favorites & Quick Filter Tabs:** Star your most important contacts and switch between "All Contacts" and "★ Favorites" with dynamic counter badges.
-- **✏️ Edit Contact:** Click the edit icon on any card to update contact details directly with clear mode indicator and cancel capability.
-- **📋 One-Click Copy:** Convenient copy buttons next to phone numbers and email addresses with instant feedback.
-- **💾 JSON Backup Export & Import:** Export your full contact list as a `.json` backup file or import existing contacts anytime.
-- **✨ Ambient UI & Glassmorphism:** Ambient breathing orb animations and frosted glassmorphic card design with smooth micro-interactions.
+A high-performance, enterprise-grade Contact Directory and Management application built with **HTML5**, **CSS3**, and **Vanilla JavaScript**. Designed with modern SaaS aesthetics inspired by Stripe, Linear, and Vercel.
 
 ---
 
-## 📂 Project Structure
+## 💼 Core Features
 
-```text
-Spro4/
-├── index.html        # Semantic HTML5 application structure & modal/toast containers
-├── style.css         # Modern frosted glassmorphism styles, animations, and color system
-├── app.js            # Core application state, validation, favorites, export/import logic
-└── README.md         # Comprehensive project documentation
-```
+- **Executive Directory Management:** Add, edit, organize, and delete corporate contact records with immediate updates.
+- **Table List & Grid Views:** Switch effortlessly between a dense corporate table directory row view and responsive executive card views.
+- **Department Tagging & Filtering:** Categorize contacts by departments (`Engineering`, `Management`, `Sales`, `Design`, `Client`, `General`) with custom status badges.
+- **Dynamic Live Search:** Instant, case-insensitive search filtering across contact names, phone numbers, and email addresses with keyboard shortcut support (<kbd>/</kbd>).
+- **Validation & Data Integrity:** Strict corporate email and telephone format validation with clear visual feedback.
+- **Data Export & Import:** Export contacts directly to standard `.csv` (Excel/Sheets compatible) or backup `.json` formats.
+- **Light & Dark Mode:** Built-in enterprise dark mode with persistent user preference storage.
+- **Accessible Deletion Modal:** Protected delete workflows with confirmation dialogs and <kbd>ESC</kbd> dismissal.
+- **Zero Dependencies:** Pure vanilla architecture running with zero external frameworks or CDNs.
 
 ---
 
-## 🚀 Running the Project
+## 🚀 How to Run
 
-### Option 1: Live Server (Port 3000)
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+### Option 1: Live Local Server
+Open [http://localhost:3000](http://localhost:3000) in your web browser.
 
-### Option 2: Direct File Open
-Double click [index.html](file:///c:/Users/nares/OneDrive/Desktop/Spro4/index.html) or open it directly in Google Chrome, Microsoft Edge, or Mozilla Firefox.
+### Option 2: Direct File Opening
+Double-click [index.html](file:///c:/Users/nares/OneDrive/Desktop/Spro4/index.html) to open directly in Google Chrome, Microsoft Edge, or Mozilla Firefox.
+
+---
+
+## 🛠️ Tech Stack
+- **HTML5:** Semantic architecture with accessibility landmarks and ARIA live regions.
+- **CSS3:** Custom properties design system, CSS Grid, Flexbox, responsive layouts, and light/dark theme variables.
+- **Vanilla JavaScript:** Reactive state model, DOM manipulation, and browser `localStorage` synchronization.
