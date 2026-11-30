@@ -44,58 +44,62 @@ const state = {
   searchQuery: "",
   activeTab: "all", // "all" | "favorites"
   editingContactId: null,
-  contactToDelete: null // Tracks contact selected for deletion
+  contactToDelete: null
 };
 
 // ==========================================================================
-// DOM Elements Cache
+// DOM Elements Map
 // ==========================================================================
-const elements = {
-  // Form elements
-  form: document.getElementById("contactForm"),
-  editContactId: document.getElementById("editContactId"),
-  formCardTitle: document.getElementById("formCardTitle"),
-  formModeHint: document.getElementById("formModeHint"),
-  nameInput: document.getElementById("contactName"),
-  phoneInput: document.getElementById("contactPhone"),
-  emailInput: document.getElementById("contactEmail"),
-  favoriteInput: document.getElementById("contactFavorite"),
-  nameGroup: document.getElementById("nameGroup"),
-  phoneGroup: document.getElementById("phoneGroup"),
-  emailGroup: document.getElementById("emailGroup"),
-  nameError: document.getElementById("nameError"),
-  phoneError: document.getElementById("phoneError"),
-  emailError: document.getElementById("emailError"),
-  clearFormBtn: document.getElementById("clearFormBtn"),
-  addContactBtn: document.getElementById("addContactBtn"),
-  submitBtnText: document.getElementById("submitBtnText"),
+let elements = {};
 
-  // Search, Tabs & List elements
-  tabAll: document.getElementById("tabAll"),
-  tabFavorites: document.getElementById("tabFavorites"),
-  tabCountAll: document.getElementById("tabCountAll"),
-  tabCountFavorites: document.getElementById("tabCountFavorites"),
-  searchInput: document.getElementById("searchInput"),
-  searchClearBtn: document.getElementById("searchClearBtn"),
-  contactsList: document.getElementById("contactsList"),
-  totalContactsBadge: document.getElementById("totalContactsBadge"),
-  favoriteContactsBadge: document.getElementById("favoriteContactsBadge"),
-  filteredCountText: document.getElementById("filteredCountText"),
+function cacheDOMElements() {
+  elements = {
+    // Form elements
+    form: document.getElementById("contactForm"),
+    editContactId: document.getElementById("editContactId"),
+    formCardTitle: document.getElementById("formCardTitle"),
+    formModeHint: document.getElementById("formModeHint"),
+    nameInput: document.getElementById("contactName"),
+    phoneInput: document.getElementById("contactPhone"),
+    emailInput: document.getElementById("contactEmail"),
+    favoriteInput: document.getElementById("contactFavorite"),
+    nameGroup: document.getElementById("nameGroup"),
+    phoneGroup: document.getElementById("phoneGroup"),
+    emailGroup: document.getElementById("emailGroup"),
+    nameError: document.getElementById("nameError"),
+    phoneError: document.getElementById("phoneError"),
+    emailError: document.getElementById("emailError"),
+    clearFormBtn: document.getElementById("clearFormBtn"),
+    addContactBtn: document.getElementById("addContactBtn"),
+    submitBtnText: document.getElementById("submitBtnText"),
 
-  // Export / Import
-  exportBtn: document.getElementById("exportBtn"),
-  importBtn: document.getElementById("importBtn"),
-  importFileInput: document.getElementById("importFileInput"),
+    // Search, Tabs & List elements
+    tabAll: document.getElementById("tabAll"),
+    tabFavorites: document.getElementById("tabFavorites"),
+    tabCountAll: document.getElementById("tabCountAll"),
+    tabCountFavorites: document.getElementById("tabCountFavorites"),
+    searchInput: document.getElementById("searchInput"),
+    searchClearBtn: document.getElementById("searchClearBtn"),
+    contactsList: document.getElementById("contactsList"),
+    totalContactsBadge: document.getElementById("totalContactsBadge"),
+    favoriteContactsBadge: document.getElementById("favoriteContactsBadge"),
+    filteredCountText: document.getElementById("filteredCountText"),
 
-  // Modal elements
-  deleteModal: document.getElementById("deleteModal"),
-  deleteTargetName: document.getElementById("deleteTargetName"),
-  cancelDeleteBtn: document.getElementById("cancelDeleteBtn"),
-  confirmDeleteBtn: document.getElementById("confirmDeleteBtn"),
+    // Export / Import
+    exportBtn: document.getElementById("exportBtn"),
+    importBtn: document.getElementById("importBtn"),
+    importFileInput: document.getElementById("importFileInput"),
 
-  // Toast container
-  toastContainer: document.getElementById("toastContainer")
-};
+    // Modal elements
+    deleteModal: document.getElementById("deleteModal"),
+    deleteTargetName: document.getElementById("deleteTargetName"),
+    cancelDeleteBtn: document.getElementById("cancelDeleteBtn"),
+    confirmDeleteBtn: document.getElementById("confirmDeleteBtn"),
+
+    // Toast container
+    toastContainer: document.getElementById("toastContainer")
+  };
+}
 
 // ==========================================================================
 // Storage Operations
@@ -105,16 +109,26 @@ function loadContacts() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        state.contacts = parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // Sanitize every item to ensure no crashes
+        state.contacts = parsed
+          .filter(c => c && typeof c === "object")
+          .map(c => ({
+            id: c.id || "cnt_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
+            name: typeof c.name === "string" ? c.name : "Unnamed Contact",
+            phone: typeof c.phone === "string" ? c.phone : "",
+            email: typeof c.email === "string" ? c.email : "",
+            favorite: Boolean(c.favorite),
+            createdAt: c.createdAt || Date.now()
+          }));
         return;
       }
     }
   } catch (error) {
-    console.error("Failed to read from localStorage:", error);
+    console.warn("Could not read localStorage, resetting to defaults:", error);
   }
 
-  // Fallback to default sample contacts on first run
+  // Fallback to default sample contacts
   state.contacts = [...DEFAULT_CONTACTS];
   saveContacts();
 }
@@ -124,7 +138,7 @@ function saveContacts() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.contacts));
   } catch (error) {
     console.error("Failed to save to localStorage:", error);
-    showToast("Warning: Failed to save changes to local storage", "danger");
+    showToast("Warning: Could not save contacts to local storage", "danger");
   }
 }
 
@@ -144,15 +158,17 @@ const AVATAR_PALETTES = [
 ];
 
 function getAvatarBackground(name) {
+  const safeName = typeof name === "string" ? name : "Contact";
   let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  for (let i = 0; i < safeName.length; i++) {
+    hash = safeName.charCodeAt(i) + ((hash << 5) - hash);
   }
   const index = Math.abs(hash) % AVATAR_PALETTES.length;
   return AVATAR_PALETTES[index];
 }
 
 function getInitials(name) {
+  if (typeof name !== "string") return "?";
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
@@ -169,7 +185,6 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-// Copy to clipboard utility
 function copyToClipboard(text, label = "Item") {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
@@ -185,6 +200,8 @@ function copyToClipboard(text, label = "Item") {
 function fallbackCopy(text, label) {
   const textarea = document.createElement("textarea");
   textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
   document.body.appendChild(textarea);
   textarea.select();
   try {
@@ -200,7 +217,7 @@ function fallbackCopy(text, label) {
 // Validation Logic
 // ==========================================================================
 function validateName(value) {
-  const trimmed = value.trim();
+  const trimmed = (value || "").trim();
   if (!trimmed) {
     return "Name is required.";
   }
@@ -218,7 +235,7 @@ function validateName(value) {
 }
 
 function validatePhone(value) {
-  const trimmed = value.trim();
+  const trimmed = (value || "").trim();
   if (!trimmed) {
     return "Phone number is required.";
   }
@@ -237,7 +254,7 @@ function validatePhone(value) {
 }
 
 function validateEmail(value) {
-  const trimmed = value.trim();
+  const trimmed = (value || "").trim();
   if (!trimmed) {
     return "Email address is required.";
   }
@@ -252,6 +269,7 @@ function validateEmail(value) {
 }
 
 function setFieldError(group, errorSpan, message) {
+  if (!group || !errorSpan) return;
   if (message) {
     group.classList.add("has-error");
     errorSpan.textContent = message;
@@ -268,64 +286,82 @@ function clearValidationErrors() {
 }
 
 function setupLiveValidation() {
-  elements.nameInput.addEventListener("input", () => {
-    if (elements.nameGroup.classList.contains("has-error")) {
-      const err = validateName(elements.nameInput.value);
-      setFieldError(elements.nameGroup, elements.nameError, err);
-    }
-  });
+  if (elements.nameInput) {
+    elements.nameInput.addEventListener("input", () => {
+      if (elements.nameGroup && elements.nameGroup.classList.contains("has-error")) {
+        const err = validateName(elements.nameInput.value);
+        setFieldError(elements.nameGroup, elements.nameError, err);
+      }
+    });
+  }
 
-  elements.phoneInput.addEventListener("input", () => {
-    if (elements.phoneGroup.classList.contains("has-error")) {
-      const err = validatePhone(elements.phoneInput.value);
-      setFieldError(elements.phoneGroup, elements.phoneError, err);
-    }
-  });
+  if (elements.phoneInput) {
+    elements.phoneInput.addEventListener("input", () => {
+      if (elements.phoneGroup && elements.phoneGroup.classList.contains("has-error")) {
+        const err = validatePhone(elements.phoneInput.value);
+        setFieldError(elements.phoneGroup, elements.phoneError, err);
+      }
+    });
+  }
 
-  elements.emailInput.addEventListener("input", () => {
-    if (elements.emailGroup.classList.contains("has-error")) {
-      const err = validateEmail(elements.emailInput.value);
-      setFieldError(elements.emailGroup, elements.emailError, err);
-    }
-  });
+  if (elements.emailInput) {
+    elements.emailInput.addEventListener("input", () => {
+      if (elements.emailGroup && elements.emailGroup.classList.contains("has-error")) {
+        const err = validateEmail(elements.emailInput.value);
+        setFieldError(elements.emailGroup, elements.emailError, err);
+      }
+    });
+  }
 }
 
 // ==========================================================================
 // Rendering Logic
 // ==========================================================================
 function renderContacts() {
-  const query = state.searchQuery.trim().toLowerCase();
+  if (!elements.contactsList) return;
+
+  const query = (state.searchQuery || "").trim().toLowerCase();
 
   // Compute stats
   const totalCount = state.contacts.length;
-  const favCount = state.contacts.filter(c => c.favorite).length;
+  const favCount = state.contacts.filter(c => c && c.favorite).length;
 
-  elements.totalContactsBadge.textContent = `${totalCount} ${totalCount === 1 ? "Contact" : "Contacts"}`;
-  elements.favoriteContactsBadge.textContent = `★ ${favCount} ${favCount === 1 ? "Favorite" : "Favorites"}`;
-  elements.tabCountAll.textContent = totalCount;
-  elements.tabCountFavorites.textContent = favCount;
+  if (elements.totalContactsBadge) {
+    elements.totalContactsBadge.textContent = `${totalCount} ${totalCount === 1 ? "Contact" : "Contacts"}`;
+  }
+  if (elements.favoriteContactsBadge) {
+    elements.favoriteContactsBadge.textContent = `★ ${favCount} ${favCount === 1 ? "Favorite" : "Favorites"}`;
+  }
+  if (elements.tabCountAll) {
+    elements.tabCountAll.textContent = totalCount;
+  }
+  if (elements.tabCountFavorites) {
+    elements.tabCountFavorites.textContent = favCount;
+  }
 
   // Filter by active tab (All or Favorites)
   let list = state.contacts;
   if (state.activeTab === "favorites") {
-    list = list.filter(c => c.favorite);
+    list = list.filter(c => c && c.favorite);
   }
 
-  // Filter by name (case-insensitive search requirement 3.3)
+  // Filter by query (case-insensitive)
   const filteredContacts = list.filter(contact => {
+    if (!contact) return false;
     if (!query) return true;
-    return (
-      contact.name.toLowerCase().includes(query) ||
-      contact.phone.toLowerCase().includes(query) ||
-      contact.email.toLowerCase().includes(query)
-    );
+    const nameStr = (contact.name || "").toLowerCase();
+    const phoneStr = (contact.phone || "").toLowerCase();
+    const emailStr = (contact.email || "").toLowerCase();
+    return nameStr.includes(query) || phoneStr.includes(query) || emailStr.includes(query);
   });
 
   // Update status counter text
-  if (query) {
-    elements.filteredCountText.textContent = `Showing ${filteredContacts.length} of ${list.length} matching "${escapeHtml(state.searchQuery)}"`;
-  } else {
-    elements.filteredCountText.textContent = `Showing ${filteredContacts.length} ${filteredContacts.length === 1 ? "contact" : "contacts"}`;
+  if (elements.filteredCountText) {
+    if (query) {
+      elements.filteredCountText.textContent = `Showing ${filteredContacts.length} of ${list.length} matching "${escapeHtml(state.searchQuery)}"`;
+    } else {
+      elements.filteredCountText.textContent = `Showing ${filteredContacts.length} ${filteredContacts.length === 1 ? "contact" : "contacts"}`;
+    }
   }
 
   // Clear list
@@ -496,6 +532,8 @@ function renderContacts() {
 // Toast Notification System
 // ==========================================================================
 function showToast(message, type = "success") {
+  if (!elements.toastContainer) return;
+
   const toast = document.createElement("div");
   toast.className = `toast toast-${type}`;
 
@@ -546,10 +584,10 @@ function showToast(message, type = "success") {
 function setFormEditMode(contact) {
   state.editingContactId = contact.id;
   elements.editContactId.value = contact.id;
-  elements.nameInput.value = contact.name;
-  elements.phoneInput.value = contact.phone;
-  elements.emailInput.value = contact.email;
-  elements.favoriteInput.checked = !!contact.favorite;
+  elements.nameInput.value = contact.name || "";
+  elements.phoneInput.value = contact.phone || "";
+  elements.emailInput.value = contact.email || "";
+  elements.favoriteInput.checked = Boolean(contact.favorite);
 
   elements.formCardTitle.textContent = "Edit Contact";
   elements.formModeHint.textContent = "Updating contact details";
@@ -559,20 +597,22 @@ function setFormEditMode(contact) {
   clearValidationErrors();
   elements.nameInput.focus();
 
-  // Smooth scroll into view on mobile
-  elements.form.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Smooth scroll into view
+  if (elements.form) {
+    elements.form.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 function resetFormToAddMode() {
   state.editingContactId = null;
-  elements.editContactId.value = "";
-  elements.form.reset();
-  elements.favoriteInput.checked = false;
+  if (elements.editContactId) elements.editContactId.value = "";
+  if (elements.form) elements.form.reset();
+  if (elements.favoriteInput) elements.favoriteInput.checked = false;
 
-  elements.formCardTitle.textContent = "Add New Contact";
-  elements.formModeHint.textContent = "All fields required";
-  elements.submitBtnText.textContent = "Add Contact";
-  elements.clearFormBtn.textContent = "Clear";
+  if (elements.formCardTitle) elements.formCardTitle.textContent = "Add New Contact";
+  if (elements.formModeHint) elements.formModeHint.textContent = "All fields required";
+  if (elements.submitBtnText) elements.submitBtnText.textContent = "Add Contact";
+  if (elements.clearFormBtn) elements.clearFormBtn.textContent = "Clear";
 
   clearValidationErrors();
 }
@@ -608,7 +648,7 @@ function handleFormSubmit(event) {
 
   if (state.editingContactId) {
     // Edit existing contact
-    const contactIndex = state.contacts.findIndex(c => c.id === state.editingContactId);
+    const contactIndex = state.contacts.findIndex(c => c && c.id === state.editingContactId);
     if (contactIndex !== -1) {
       state.contacts[contactIndex] = {
         ...state.contacts[contactIndex],
@@ -641,7 +681,7 @@ function handleFormSubmit(event) {
 
 function handleClearOrCancel() {
   resetFormToAddMode();
-  elements.nameInput.focus();
+  if (elements.nameInput) elements.nameInput.focus();
 }
 
 // ==========================================================================
@@ -650,11 +690,11 @@ function handleClearOrCancel() {
 function handleTabSwitch(tabName) {
   state.activeTab = tabName;
   if (tabName === "all") {
-    elements.tabAll.classList.add("active");
-    elements.tabFavorites.classList.remove("active");
+    if (elements.tabAll) elements.tabAll.classList.add("active");
+    if (elements.tabFavorites) elements.tabFavorites.classList.remove("active");
   } else {
-    elements.tabFavorites.classList.add("active");
-    elements.tabAll.classList.remove("active");
+    if (elements.tabFavorites) elements.tabFavorites.classList.add("active");
+    if (elements.tabAll) elements.tabAll.classList.remove("active");
   }
   renderContacts();
 }
@@ -663,21 +703,23 @@ function handleSearchInput(event) {
   state.searchQuery = event.target.value;
 
   const searchBox = elements.searchInput.closest(".search-box");
-  if (state.searchQuery.length > 0) {
-    searchBox.classList.add("has-query");
-  } else {
-    searchBox.classList.remove("has-query");
+  if (searchBox) {
+    if (state.searchQuery.length > 0) {
+      searchBox.classList.add("has-query");
+    } else {
+      searchBox.classList.remove("has-query");
+    }
   }
 
   renderContacts();
 }
 
 function handleClearSearch() {
-  elements.searchInput.value = "";
+  if (elements.searchInput) elements.searchInput.value = "";
   state.searchQuery = "";
-  const searchBox = elements.searchInput.closest(".search-box");
-  searchBox.classList.remove("has-query");
-  elements.searchInput.focus();
+  const searchBox = elements.searchInput ? elements.searchInput.closest(".search-box") : null;
+  if (searchBox) searchBox.classList.remove("has-query");
+  if (elements.searchInput) elements.searchInput.focus();
   renderContacts();
 }
 
@@ -685,7 +727,7 @@ function handleClearSearch() {
 // Card Actions: Favorite, Edit, Delete, Copy
 // ==========================================================================
 function toggleFavorite(contactId) {
-  const contact = state.contacts.find(c => c.id === contactId);
+  const contact = state.contacts.find(c => c && c.id === contactId);
   if (!contact) return;
 
   contact.favorite = !contact.favorite;
@@ -720,7 +762,7 @@ function handleContactListClick(event) {
   // 3. Edit button
   const editBtn = event.target.closest(".btn-edit-contact");
   if (editBtn) {
-    const contact = state.contacts.find(c => c.id === editBtn.dataset.id);
+    const contact = state.contacts.find(c => c && c.id === editBtn.dataset.id);
     if (contact) {
       setFormEditMode(contact);
     }
@@ -739,19 +781,27 @@ function handleContactListClick(event) {
 // Delete Confirmation Modal Flow
 // ==========================================================================
 function openDeleteModal(contactId) {
-  const contact = state.contacts.find(c => c.id === contactId);
+  const contact = state.contacts.find(c => c && c.id === contactId);
   if (!contact) return;
 
   state.contactToDelete = contact;
-  elements.deleteTargetName.textContent = `"${contact.name}"`;
-  elements.deleteModal.classList.add("active");
-  elements.deleteModal.setAttribute("aria-hidden", "false");
-  elements.confirmDeleteBtn.focus();
+  if (elements.deleteTargetName) {
+    elements.deleteTargetName.textContent = `"${contact.name}"`;
+  }
+  if (elements.deleteModal) {
+    elements.deleteModal.classList.add("active");
+    elements.deleteModal.setAttribute("aria-hidden", "false");
+  }
+  if (elements.confirmDeleteBtn) {
+    elements.confirmDeleteBtn.focus();
+  }
 }
 
 function closeDeleteModal() {
-  elements.deleteModal.classList.remove("active");
-  elements.deleteModal.setAttribute("aria-hidden", "true");
+  if (elements.deleteModal) {
+    elements.deleteModal.classList.remove("active");
+    elements.deleteModal.setAttribute("aria-hidden", "true");
+  }
   state.contactToDelete = null;
 }
 
@@ -761,7 +811,7 @@ function confirmDelete() {
   const deletedName = state.contactToDelete.name;
   const targetId = state.contactToDelete.id;
 
-  state.contacts = state.contacts.filter(c => c.id !== targetId);
+  state.contacts = state.contacts.filter(c => c && c.id !== targetId);
   saveContacts();
 
   // If currently editing this contact, reset form
@@ -805,21 +855,26 @@ function handleImportFile(event) {
     try {
       const imported = JSON.parse(e.target.result);
       if (Array.isArray(imported)) {
-        // Merge contacts or replace
-        const validContacts = imported.filter(c => c && c.name && c.phone && c.email);
+        const validContacts = imported.filter(c => c && typeof c === "object" && c.name && c.phone && c.email);
         if (validContacts.length === 0) {
           showToast("No valid contacts found in file.", "danger");
           return;
         }
 
-        // Merge without duplicate IDs
         const existingIds = new Set(state.contacts.map(c => c.id));
         let addedCount = 0;
         validContacts.forEach(c => {
           if (!c.id || existingIds.has(c.id)) {
             c.id = "cnt_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
           }
-          state.contacts.unshift(c);
+          state.contacts.unshift({
+            id: c.id,
+            name: String(c.name).trim(),
+            phone: String(c.phone).trim(),
+            email: String(c.email).trim(),
+            favorite: Boolean(c.favorite),
+            createdAt: c.createdAt || Date.now()
+          });
           existingIds.add(c.id);
           addedCount++;
         });
@@ -833,54 +888,68 @@ function handleImportFile(event) {
     } catch (err) {
       showToast("Failed to parse JSON file.", "danger");
     }
-    // Clear file input
-    elements.importFileInput.value = "";
+    if (elements.importFileInput) elements.importFileInput.value = "";
   };
   reader.readAsText(file);
 }
 
 // ==========================================================================
-// Event Listeners Registration & Initialization
+// Initialization
 // ==========================================================================
 function init() {
-  loadContacts();
-  setupLiveValidation();
+  try {
+    cacheDOMElements();
+    loadContacts();
+    setupLiveValidation();
 
-  // Form events
-  elements.form.addEventListener("submit", handleFormSubmit);
-  elements.clearFormBtn.addEventListener("click", handleClearOrCancel);
+    // Form events
+    if (elements.form) elements.form.addEventListener("submit", handleFormSubmit);
+    if (elements.clearFormBtn) elements.clearFormBtn.addEventListener("click", handleClearOrCancel);
 
-  // Tabs
-  elements.tabAll.addEventListener("click", () => handleTabSwitch("all"));
-  elements.tabFavorites.addEventListener("click", () => handleTabSwitch("favorites"));
+    // Tabs
+    if (elements.tabAll) elements.tabAll.addEventListener("click", () => handleTabSwitch("all"));
+    if (elements.tabFavorites) elements.tabFavorites.addEventListener("click", () => handleTabSwitch("favorites"));
 
-  // Search
-  elements.searchInput.addEventListener("input", handleSearchInput);
-  elements.searchClearBtn.addEventListener("click", handleClearSearch);
+    // Search
+    if (elements.searchInput) elements.searchInput.addEventListener("input", handleSearchInput);
+    if (elements.searchClearBtn) elements.searchClearBtn.addEventListener("click", handleClearSearch);
 
-  // Contact list delegation
-  elements.contactsList.addEventListener("click", handleContactListClick);
+    // Contact list delegation
+    if (elements.contactsList) elements.contactsList.addEventListener("click", handleContactListClick);
 
-  // Export / Import
-  elements.exportBtn.addEventListener("click", exportContacts);
-  elements.importBtn.addEventListener("click", () => elements.importFileInput.click());
-  elements.importFileInput.addEventListener("change", handleImportFile);
+    // Export / Import
+    if (elements.exportBtn) elements.exportBtn.addEventListener("click", exportContacts);
+    if (elements.importBtn) elements.importBtn.addEventListener("click", () => {
+      if (elements.importFileInput) elements.importFileInput.click();
+    });
+    if (elements.importFileInput) elements.importFileInput.addEventListener("change", handleImportFile);
 
-  // Modal actions
-  elements.cancelDeleteBtn.addEventListener("click", closeDeleteModal);
-  elements.confirmDeleteBtn.addEventListener("click", confirmDelete);
+    // Modal actions
+    if (elements.cancelDeleteBtn) elements.cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+    if (elements.confirmDeleteBtn) elements.confirmDeleteBtn.addEventListener("click", confirmDelete);
 
-  elements.deleteModal.addEventListener("click", (e) => {
-    if (e.target === elements.deleteModal) closeDeleteModal();
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && elements.deleteModal.classList.contains("active")) {
-      closeDeleteModal();
+    if (elements.deleteModal) {
+      elements.deleteModal.addEventListener("click", (e) => {
+        if (e.target === elements.deleteModal) closeDeleteModal();
+      });
     }
-  });
 
-  renderContacts();
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && elements.deleteModal && elements.deleteModal.classList.contains("active")) {
+        closeDeleteModal();
+      }
+    });
+
+    renderContacts();
+    console.log("Contact Book initialized successfully.");
+  } catch (err) {
+    console.error("Initialization error:", err);
+  }
 }
 
-document.addEventListener("DOMContentLoaded", init);
+// Ensure execution whether DOM is already loaded or still loading
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
