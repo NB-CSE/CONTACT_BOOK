@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-accent="indigo">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contact Book - Simple & Modern Contact Management</title>
-  <meta name="description" content="A creative, fast, and user-friendly contact management application." />
+  <title>Contact Book - Creative & Modern Contact Management</title>
+  <meta name="description" content="A creative, interactive, and beautiful contact management application with dark mode, WhatsApp integration, and vCard export." />
   <link rel="stylesheet" href="style.css" />
-  <!-- Google Fonts for sleek typography -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <!-- Ambient Background Orbs -->
+  <!-- Ambient Background Animated Glow Orbs -->
   <div class="ambient-orb orb-1"></div>
   <div class="ambient-orb orb-2"></div>
   <div class="ambient-orb orb-3"></div>
@@ -22,7 +22,7 @@
     <header class="app-header">
       <div class="header-brand">
         <div class="brand-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
             <circle cx="9" cy="7" r="4"></circle>
             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -30,17 +30,58 @@
           </svg>
         </div>
         <div>
-          <h1 class="brand-title">Contact Book</h1>
-          <p class="brand-subtitle">Manage, search, and organize your personal contacts effortlessly</p>
+          <div class="brand-title-row">
+            <h1 class="brand-title">Contact Book</h1>
+            <span class="pro-chip">PRO</span>
+          </div>
+          <p class="brand-subtitle">Smart, interactive & creative contact management</p>
         </div>
       </div>
-      <div class="header-meta">
-        <div class="stats-pills">
-          <span class="badge badge-primary" id="totalContactsBadge">0 Contacts</span>
-          <span class="badge badge-warning" id="favoriteContactsBadge">★ 0 Favorites</span>
+
+      <!-- Controls: Theme, Color Accent, Sound, Export/Import -->
+      <div class="header-controls">
+        <!-- Color Accent Selector -->
+        <div class="accent-picker" title="Change Accent Color">
+          <button type="button" class="accent-dot dot-indigo active" data-accent="indigo" title="Indigo Theme"></button>
+          <button type="button" class="accent-dot dot-emerald" data-accent="emerald" title="Emerald Theme"></button>
+          <button type="button" class="accent-dot dot-sunset" data-accent="sunset" title="Sunset Theme"></button>
+          <button type="button" class="accent-dot dot-cyber" data-accent="cyber" title="Cyber Cyan Theme"></button>
         </div>
-        <div class="header-actions">
-          <button type="button" class="btn btn-outline-sm" id="exportBtn" title="Export contacts as JSON backup">
+
+        <!-- Sound FX Toggle Button -->
+        <button type="button" class="icon-toggle-btn" id="soundToggleBtn" title="Toggle audio feedback" aria-label="Toggle audio feedback">
+          <svg id="soundIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="soundIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <!-- Dark / Light Mode Toggle Button -->
+        <button type="button" class="icon-toggle-btn" id="themeToggleBtn" title="Switch Light/Dark Mode" aria-label="Switch Light/Dark Mode">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Export & Import Buttons -->
+        <div class="action-btn-group">
+          <button type="button" class="btn btn-outline-sm" id="exportBtn" title="Export contacts backup">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -48,7 +89,7 @@
             </svg>
             <span>Export</span>
           </button>
-          <button type="button" class="btn btn-outline-sm" id="importBtn" title="Import contacts from JSON backup">
+          <button type="button" class="btn btn-outline-sm" id="importBtn" title="Import contacts JSON">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
@@ -61,21 +102,78 @@
       </div>
     </header>
 
-    <!-- Main Content Grid -->
+    <!-- Quick Stats Bar -->
+    <div class="quick-stats-bar">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-blue">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number" id="statTotalContacts">0</span>
+          <span class="stat-label">Total Contacts</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-amber">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number" id="statTotalFavorites">0</span>
+          <span class="stat-label">Favorites</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-purple">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number" id="statWorkContacts">0</span>
+          <span class="stat-label">Work</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-green">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number" id="statPersonalContacts">0</span>
+          <span class="stat-label">Personal / Friends</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Layout -->
     <main class="main-layout">
       <!-- Left Column: Add / Edit Contact Form Card -->
       <section class="card form-card">
         <div class="card-header">
           <div class="card-title-group">
-            <svg class="card-icon" id="formHeaderIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <line x1="20" y1="8" x2="20" y2="14"></line>
-              <line x1="23" y1="11" x2="17" y2="11"></line>
-            </svg>
-            <h2 class="card-title" id="formCardTitle">Add New Contact</h2>
+            <div class="card-title-icon" id="formHeaderIconWrapper">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+              </svg>
+            </div>
+            <div>
+              <h2 class="card-title" id="formCardTitle">Add New Contact</h2>
+              <span class="form-hint" id="formModeHint">Enter contact information below</span>
+            </div>
           </div>
-          <span class="form-hint" id="formModeHint">All fields required</span>
         </div>
 
         <form id="contactForm" novalidate>
@@ -93,7 +191,7 @@
                 type="text"
                 id="contactName"
                 name="name"
-                placeholder="e.g. John Doe"
+                placeholder="e.g. Maya Patel"
                 autocomplete="off"
               />
             </div>
@@ -111,7 +209,7 @@
                 type="tel"
                 id="contactPhone"
                 name="phone"
-                placeholder="e.g. +1 (555) 019-2834 or 9876543210"
+                placeholder="e.g. +91 98765 43210 or 555-0199"
                 autocomplete="off"
               />
             </div>
@@ -130,11 +228,29 @@
                 type="email"
                 id="contactEmail"
                 name="email"
-                placeholder="e.g. john.doe@example.com"
+                placeholder="e.g. maya.patel@example.com"
                 autocomplete="off"
               />
             </div>
             <span class="error-msg" id="emailError"></span>
+          </div>
+
+          <!-- Category Selection -->
+          <div class="form-group" id="categoryGroup">
+            <label for="contactCategory">Category Tag</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                <line x1="7" y1="7" x2="7.01" y2="7"></line>
+              </svg>
+              <select id="contactCategory" name="category" class="custom-select">
+                <option value="General">💼 General</option>
+                <option value="Work">🏢 Work</option>
+                <option value="Family">🏡 Family</option>
+                <option value="Friends">🎉 Friends</option>
+                <option value="VIP">⭐ VIP</option>
+              </select>
+            </div>
           </div>
 
           <!-- Favorite Toggle checkbox -->
@@ -142,7 +258,7 @@
             <label class="custom-checkbox-label" for="contactFavorite">
               <input type="checkbox" id="contactFavorite" name="favorite" />
               <span class="checkbox-custom"></span>
-              <span class="checkbox-text">Mark as Favorite contact ★</span>
+              <span class="checkbox-text">Star as Favorite Contact ★</span>
             </label>
           </div>
 
@@ -161,20 +277,8 @@
 
       <!-- Right Column: View & Search Contacts Section -->
       <section class="card contacts-card">
-        <!-- Filter Tabs & Quick Actions -->
-        <div class="view-filter-tabs">
-          <button type="button" class="tab-btn active" data-tab="all" id="tabAll">
-            <span>All Contacts</span>
-            <span class="tab-count" id="tabCountAll">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-tab="favorites" id="tabFavorites">
-            <span>★ Favorites</span>
-            <span class="tab-count" id="tabCountFavorites">0</span>
-          </button>
-        </div>
-
-        <!-- Search and Filter Bar -->
-        <div class="contacts-toolbar">
+        <!-- Search, Sort & View-Mode Toolbar -->
+        <div class="contacts-toolbar-top">
           <div class="search-box">
             <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
@@ -183,24 +287,88 @@
             <input
               type="text"
               id="searchInput"
-              placeholder="Search contacts by name..."
-              aria-label="Search contacts by name"
+              placeholder="Search by name, phone, or email..."
+              aria-label="Search contacts"
               autocomplete="off"
             />
             <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear search" title="Clear search">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
             </button>
           </div>
-          <div class="contacts-stats">
-            <span id="filteredCountText">Loading contacts...</span>
+
+          <div class="toolbar-controls">
+            <!-- Sort Dropdown -->
+            <div class="sort-wrapper">
+              <select id="sortSelect" aria-label="Sort contacts">
+                <option value="name-asc">Name (A → Z)</option>
+                <option value="name-desc">Name (Z → A)</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+              </select>
+            </div>
+
+            <!-- View Mode Switch: Grid vs List -->
+            <div class="view-mode-toggle">
+              <button type="button" class="view-btn active" id="viewGridBtn" title="Grid View" aria-label="Grid View">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </button>
+              <button type="button" class="view-btn" id="viewListBtn" title="Compact List View" aria-label="Compact List View">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Contact List Container -->
-        <div class="contacts-list" id="contactsList" role="region" aria-live="polite">
+        <!-- Filter Category Tabs -->
+        <div class="category-pills-row" id="categoryTabs">
+          <button type="button" class="cat-pill active" data-category="all">
+            <span>All</span>
+            <span class="cat-count" id="countCatAll">0</span>
+          </button>
+          <button type="button" class="cat-pill" data-category="favorites">
+            <span>★ Favorites</span>
+            <span class="cat-count" id="countCatFav">0</span>
+          </button>
+          <button type="button" class="cat-pill" data-category="Work">
+            <span>🏢 Work</span>
+            <span class="cat-count" id="countCatWork">0</span>
+          </button>
+          <button type="button" class="cat-pill" data-category="Family">
+            <span>🏡 Family</span>
+            <span class="cat-count" id="countCatFamily">0</span>
+          </button>
+          <button type="button" class="cat-pill" data-category="Friends">
+            <span>🎉 Friends</span>
+            <span class="cat-count" id="countCatFriends">0</span>
+          </button>
+          <button type="button" class="cat-pill" data-category="VIP">
+            <span>⭐ VIP</span>
+            <span class="cat-count" id="countCatVIP">0</span>
+          </button>
+        </div>
+
+        <!-- Search Status text -->
+        <div class="contacts-meta-row">
+          <span id="filteredCountText">Loading contacts...</span>
+        </div>
+
+        <!-- Contact Cards Container (Grid or List) -->
+        <div class="contacts-container layout-grid" id="contactsList" role="region" aria-live="polite">
           <!-- Populated dynamically via JavaScript -->
         </div>
       </section>
